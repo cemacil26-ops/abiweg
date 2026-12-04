@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abi-Weg Lernapp</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0E6B5E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Abi-Weg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: ruhige Lern-App für Berufstätige. Tealgrün als Akzent, drei Fachfarben, schmale Spalte, untere Navigation. */
+:root{
+  --bg:#F2F5F7; --surface:#FFFFFF; --ink:#13222E; --muted:#58697A; --line:#DCE3E9;
+  --accent:#0E6B5E; --accent-ink:#FFFFFF; --soft:#E3F1EE;
+  --good:#1E7F4F; --good-bg:#E4F4EB; --bad:#B3361F; --bad-bg:#FBE9E5; --warn:#8A5A00;
+  --c-m:#2A5FC4; --c-d:#A33A52; --c-e:#0E7C86; --c-g:#6B46B5; --c-p:#B4501A;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"Source Sans 3","Segoe UI",system-ui,-apple-system,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1A22; --surface:#16252F; --ink:#E8EEF2; --muted:#9AAAB6; --line:#273946;
+    --accent:#43C0A9; --accent-ink:#06251F; --soft:#173A38;
+    --good:#4CC38A; --good-bg:#15382A; --bad:#F08A74; --bad-bg:#40221C; --warn:#E3B35A;
+    --c-m:#7AA2F2; --c-d:#E58BA0; --c-e:#5CC8D0; --c-g:#B49AF0; --c-p:#F0A070; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1A22; --surface:#16252F; --ink:#E8EEF2; --muted:#9AAAB6; --line:#273946;
+  --accent:#43C0A9; --accent-ink:#06251F; --soft:#173A38;
+  --good:#4CC38A; --good-bg:#15382A; --bad:#F08A74; --bad-bg:#40221C; --warn:#E3B35A;
+  --c-m:#7AA2F2; --c-d:#E58BA0; --c-e:#5CC8D0; --c-g:#B49AF0; --c-p:#F0A070; color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.45;padding-bottom:84px}
+h1,h2,h3{font-family:var(--f-display);line-height:1.15;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 8px}
+.brand{font-family:var(--f-display);font-weight:700;font-size:22px;letter-spacing:-.01em}
+.brand small{display:block;font-family:var(--f-body);font-weight:500;font-size:13px;color:var(--muted);letter-spacing:0}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--accent);font-size:14px;font-weight:600;white-space:nowrap}
+.chip.plain{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.chip.warn{background:transparent;color:var(--warn);border:1px solid var(--warn)}
+main{display:flex;flex-direction:column;gap:14px;padding-top:6px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.big{font-family:var(--f-display);font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
+.big small{font-size:18px;color:var(--muted);font-weight:600}
+.muted{color:var(--muted)}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .3s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:12px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:700;width:100%}
+.btn.sec{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:600}
+.back{background:none;border:0;color:var(--accent);font-weight:700;padding:8px 0;text-align:left;width:max-content}
+.subj{display:flex;flex-direction:column;gap:10px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--sc);border-radius:14px;padding:14px 16px}
+.subj h3{font-size:21px}
+.subj .bar>i{background:var(--sc)}
+.pct{font-variant-numeric:tabular-nums;font-weight:700;color:var(--sc)}
+.topic{display:flex;flex-direction:column;gap:8px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.topic .bar>i{background:var(--sc)}
+.q{font-family:var(--f-display);font-size:23px;font-weight:600;line-height:1.25}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{width:100%;text-align:left;min-height:52px;padding:12px 14px;border-radius:12px;background:var(--surface);border:2px solid var(--line);font-size:17px}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.ok{border-color:var(--good);background:var(--good-bg)}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.expl{border-left:5px solid var(--accent);background:var(--soft);padding:12px 14px;border-radius:0 12px 12px 0}
+.expl b{display:block;margin-bottom:2px}
+.expl.bad{border-color:var(--bad)}
+.expl.good{border-color:var(--good)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tile .big{font-size:28px}
+.tile span{font-size:14px;color:var(--muted)}
+label{font-weight:600;display:block;margin-bottom:6px}
+input[type=date]{width:100%;min-height:48px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit}
+input[type=range]{width:100%;accent-color:var(--accent)}
+table{width:100%;border-collapse:collapse}
+td{padding:9px 6px;border-top:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:700;width:44px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--sc,var(--muted))}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.plan{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:12px;text-align:left}
+.plan[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+.plan b{font-family:var(--f-display);font-size:22px;display:block}
+ul.ft{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+ul.ft li{display:flex;gap:10px;align-items:flex-start}
+ul.ft li::before{content:"✓";color:var(--good);font-weight:700}
+ul.ft li.no::before{content:"–";color:var(--muted)}
+.fine{font-size:14px;color:var(--muted)}
+.opt.sel{border-color:var(--accent);background:var(--soft)}
+.dots{display:flex;flex-wrap:wrap;gap:6px}
+.dotb{width:38px;height:38px;border-radius:10px;border:2px solid var(--line);background:var(--surface);font-weight:700;font-variant-numeric:tabular-nums}
+.dotb.on{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+.dotb.cur{outline:3px solid var(--accent);outline-offset:1px}
+.btn:disabled{opacity:.45;cursor:default}
+.rev{border-left:5px solid var(--bad);padding-left:12px}
+textarea{width:100%;min-height:280px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;line-height:1.55;resize:vertical}
+textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ck{display:flex;gap:12px;align-items:flex-start;font-weight:400;margin:0;padding:6px 0}
+.ck input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--accent)}
+ul.ft li.warn::before{content:"!";color:var(--warn);font-weight:700}
+details summary{cursor:pointer;color:var(--accent);padding:4px 0}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tool{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--sc);border-radius:14px;padding:12px 14px;min-height:92px}
+.tool b{font-family:var(--f-display);font-size:18px;line-height:1.15}
+.tool .chip{align-self:flex-start;font-size:12px;padding:2px 8px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 4px;font-variant-numeric:tabular-nums}
+.frac i{font-style:normal;padding:0 5px}
+.frac i:first-child{border-bottom:2px solid currentColor}
+.calc{font-family:var(--f-display);font-size:26px;font-weight:600;line-height:1.5}
+.ain{width:100%;min-height:54px;font:inherit;font-size:24px;padding:8px 14px;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
+.ain:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.zl{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:7px}
+.vcard{min-height:210px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px;font-family:var(--f-display);font-size:28px;font-weight:600;padding:20px}
+.vcard small{font-family:var(--f-body);font-size:16px;font-weight:400;color:var(--muted)}
+select{width:100%;min-height:48px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit}
+input[type=text]{width:100%;min-height:48px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit}
+.fcard{perspective:1200px;height:270px;cursor:pointer}
+.fcard .fin{position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d}
+.fcard.flip .fin{transform:rotateY(180deg)}
+.fcard .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:50px 22px 18px;overflow:auto;
+ background-color:var(--surface);background-image:linear-gradient(to bottom,transparent 41px,#d9534f 41px,#d9534f 43px,transparent 43px),repeating-linear-gradient(to bottom,transparent 0,transparent 31px,var(--line) 31px,var(--line) 32px);background-position:0 0,0 43px}
+.fcard .face.back{transform:rotateY(180deg);border-top:4px solid var(--accent)}
+.fcard .face .w{font-family:var(--f-display);font-size:28px;font-weight:600;line-height:1.25;background:var(--surface);padding:2px 10px;border-radius:8px}
+.fcard .face .lang{position:absolute;top:10px;left:16px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.fcard .face small{font-size:15px;color:var(--muted);background:var(--surface);padding:0 8px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){.fcard .fin{transition:none}}
+.lx{border-left:4px solid var(--sc,var(--accent));background:rgba(127,127,127,.1);border-radius:0 10px 10px 0;padding:10px 14px;display:flex;flex-direction:column;gap:4px}
+.lx b{font-size:15px}
+.lx div{font-family:var(--f-display);font-size:17px;line-height:1.4}
+nav.bar-nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);z-index:5}
+nav.bar-nav .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav.bar-nav button{background:none;border:0;padding:10px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:600;color:var(--muted);min-height:60px}
+nav.bar-nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.bar-nav button[aria-current=page]{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">Abi-Weg<small>Bayern · Abendgymnasium und Externenprüfung</small></div>
+    <span class="chip" id="streak" title="Lerntage in Folge"></span>
+  </header>
+  <main id="view" aria-live="polite"></main>
+</div>
+<nav class="bar-nav" aria-label="Hauptnavigation"><div class="in">
+  <button data-a="nav" data-v="home" data-nav="home"><svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 1 4 17.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>Lernen</button>
+  <button data-a="nav" data-v="plan" data-nav="plan"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Plan</button>
+  <button data-a="nav" data-v="progress" data-nav="progress"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Fortschritt</button>
+  <button data-a="nav" data-v="premium" data-nav="premium"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span id="navp">Feedback</span></button>
+</div></nav>
+
+<script>
+"use strict";
+/* ---------- Inhalte (Beispielfragen). Die erste Antwortoption ist immer die richtige, sie wird beim Anzeigen gemischt. ---------- */
+var FREE_LIMIT = 10;
+var DATA = [
+{id:"m", name:"Mathematik", short:"Mathe", color:"var(--c-m)", desc:"Brüche, Funktionen, Trigonometrie, Analysis und Stochastik", topics:[
+ {id:"bru", name:"Brüche", desc:"Kürzen, Rechnen, Vergleichen", q:[
+  {q:"Wie kürzt du 12/18 vollständig?", o:["2/3","3/4","6/9","4/6"], e:"Teile Zähler und Nenner durch den größten gemeinsamen Teiler 6: 12/18 = 2/3. 6/9 und 4/6 lassen sich noch weiter kürzen."},
+  {q:"Berechne 1/2 + 1/3.", o:["5/6","2/5","1/5","2/6"], e:"Hauptnenner 6: 3/6 + 2/6 = 5/6. Man addiert nie die Nenner."},
+  {q:"Berechne 3/4 − 1/8.", o:["5/8","2/4","2/8","3/8"], e:"Hauptnenner 8: 6/8 − 1/8 = 5/8."},
+  {q:"Berechne 2/3 · 3/5.", o:["2/5","6/8","5/8","1"], e:"Zähler mal Zähler, Nenner mal Nenner: 6/15, gekürzt 2/5."},
+  {q:"Berechne 3/4 : 3/8.", o:["2","1/2","9/32","8/9"], e:"Durch einen Bruch teilen heißt mit dem Kehrwert multiplizieren: 3/4 · 8/3 = 24/12 = 2."},
+  {q:"Wie schreibst du 7/4 als gemischte Zahl?", o:["1 ¾","1 ¼","2 ¾","3 ¼"], e:"7 : 4 = 1 Rest 3, also 1 ¾."},
+  {q:"Welcher Bruch ist am größten?", o:["3/4","2/3","5/8","1/2"], e:"Als Dezimalzahlen: 0,75 · 0,667 · 0,625 · 0,5. Oder mit dem Hauptnenner 24: 18/24 ist das größte."},
+  {q:"Wie erweiterst du 2/5 auf den Nenner 20?", o:["8/20","2/20","10/20","4/20"], e:"Nenner mal 4, also auch den Zähler mal 4: 8/20."},
+  {q:"Wie lautet der Kehrwert von 5/7?", o:["7/5","−5/7","5/7","1"], e:"Beim Kehrwert tauschst du Zähler und Nenner."},
+  {q:"Wie viel sind 3/5 von 200?", o:["120","60","40","300"], e:"200 : 5 = 40 für ein Fünftel, mal 3 ergibt 120."}
+ ]},
+ {id:"dez", name:"Dezimalzahlen und Prozent", desc:"Rechnen, Runden, Umwandeln", q:[
+  {q:"Wandle 3/4 in eine Dezimalzahl um.", o:["0,75","0,34","0,25","1,33"], e:"3 : 4 = 0,75."},
+  {q:"Berechne 0,6 + 0,45.", o:["1,05","1,01","0,51","1,5"], e:"Schreibe die Kommas untereinander: 0,60 + 0,45 = 1,05."},
+  {q:"Berechne 2,5 · 0,4.", o:["1","10","0,1","1,9"], e:"25 · 4 = 100, dann zwei Nachkommastellen: 1,00 = 1."},
+  {q:"Berechne 7,2 : 0,9.", o:["8","0,8","80","6,3"], e:"Erweitere mit 10: 72 : 9 = 8."},
+  {q:"Runde 3,478 auf zwei Nachkommastellen.", o:["3,48","3,47","3,50","3,4"], e:"Die dritte Stelle ist 8, also wird aufgerundet."},
+  {q:"Welche Dezimalzahl ist am größten?", o:["0,5","0,45","0,405","0,09"], e:"Vergleiche stellenweise: 0,50 > 0,45 > 0,405 > 0,09. Mehr Stellen bedeuten nicht automatisch eine größere Zahl."},
+  {q:"Wie viel sind 15 % von 80?", o:["12","15","8","120"], e:"15 % = 0,15. Dann 0,15 · 80 = 12."},
+  {q:"Ein Preis steigt von 50 € auf 60 €. Um wie viel Prozent?", o:["20 %","10 %","16,7 %","60 %"], e:"Die Steigerung beträgt 10 €. Bezogen auf den alten Preis: 10 : 50 = 0,2, also 20 %."},
+  {q:"Wandle 0,125 in einen Bruch um.", o:["1/8","1/12","1/4","125/100"], e:"0,125 = 125/1000, gekürzt mit 125 ergibt 1/8."},
+  {q:"Wie schreibst du 45 % als Dezimalzahl?", o:["0,45","4,5","0,045","45"], e:"Prozent heißt „von hundert“: 45 : 100 = 0,45."}
+ ]},
+ {id:"for", name:"Formeln und Gleichungen", desc:"Umstellen, Terme, Geometrie-Formeln", q:[
+  {q:"Löse die Gleichung 3x + 5 = 20.", o:["x = 5","x = 25/3","x = 15","x = 8"], e:"Erst 5 abziehen: 3x = 15. Dann durch 3 teilen: x = 5."},
+  {q:"Stelle v = s / t nach s um.", o:["s = v · t","s = v / t","s = t / v","s = v − t"], e:"Beide Seiten mit t multiplizieren."},
+  {q:"Stelle F = m · a nach a um.", o:["a = F / m","a = F · m","a = m / F","a = F − m"], e:"Beide Seiten durch m teilen."},
+  {q:"Wie lautet die Formel für den Flächeninhalt eines Rechtecks?", o:["A = a · b","A = 2·(a + b)","A = a + b","A = a² · b"], e:"2·(a + b) ist der Umfang."},
+  {q:"Wie lautet die Formel für den Umfang eines Kreises?", o:["U = 2·π·r","U = π·r²","U = π·d²","U = 2·π·r²"], e:"U = 2·π·r oder U = π·d. π·r² ist die Fläche."},
+  {q:"Wie lautet die Formel für die Fläche eines Kreises?", o:["A = π·r²","A = 2·π·r","A = π·d","A = ½·π·r"], e:"Der Radius wird quadriert."},
+  {q:"Multipliziere aus: 2·(x + 3).", o:["2x + 6","2x + 3","x + 6","2x + 5"], e:"Die 2 gilt für beide Summanden: 2·x + 2·3."},
+  {q:"Wie lautet die erste binomische Formel?", o:["(a + b)² = a² + 2ab + b²","(a + b)² = a² + b²","(a − b)² = a² − b²","(a + b)² = a² + ab + b²"], e:"Das mittlere Glied 2ab wird gerne vergessen."},
+  {q:"Berechne 3 + 4 · 2.", o:["11","14","24","10"], e:"Punkt vor Strich: erst 4 · 2 = 8, dann 3 + 8 = 11."},
+  {q:"Löse 2x − 7 = x + 3.", o:["x = 10","x = 4","x = −4","x = 5"], e:"Ziehe x ab: x − 7 = 3. Addiere 7: x = 10."},
+  {q:"Die Katheten eines rechtwinkligen Dreiecks sind 3 und 4 lang. Wie lang ist die Hypotenuse?", o:["5","7","25","12"], e:"Satz des Pythagoras: c² = 3² + 4² = 25, also c = 5."}
+ ]},
+ {id:"ana", name:"Analysis", desc:"Ableiten, Extrema, Integrale", q:[
+  {q:"Wie lautet die Ableitung von f(x) = x³?", o:["3x²","x²","3x","x⁴/4"], e:"Potenzregel: (xⁿ)′ = n·xⁿ⁻¹, also 3·x²."},
+  {q:"Wie lautet die Ableitung von f(x) = e^(2x)?", o:["2·e^(2x)","e^(2x)","2x·e^(2x)","e²"], e:"Kettenregel: äußere Ableitung e^(2x), mal innere Ableitung 2."},
+  {q:"Welche Bedingung gilt an jeder Extremstelle x₀ einer differenzierbaren Funktion?", o:["f′(x₀) = 0","f″(x₀) = 0","f(x₀) = 0","f‴(x₀) = 0"], e:"Notwendig ist eine waagrechte Tangente: f′(x₀) = 0. Ob Hoch- oder Tiefpunkt vorliegt, zeigt erst f″ oder der Vorzeichenwechsel von f′."},
+  {q:"Es gilt f′(2) = 0 und f″(2) = −3. Was liegt bei x = 2 vor?", o:["Ein Hochpunkt","Ein Tiefpunkt","Ein Wendepunkt","Ein Definitionsloch"], e:"f′ = 0 und f″ < 0 bedeutet: Rechtskrümmung an waagrechter Tangente, also ein Hochpunkt."},
+  {q:"Wie lautet die Ableitung von f(x) = ln(x) für x > 0?", o:["1/x","x","ln(x)/x","eˣ"], e:"Die Ableitung des natürlichen Logarithmus ist 1/x."},
+  {q:"Berechne das Integral von 0 bis 2 über x dx.", o:["2","4","1","0,5"], e:"Stammfunktion x²/2: 2²/2 − 0²/2 = 2."},
+  {q:"Wie lautet die Ableitung von f(x) = x·eˣ?", o:["(x + 1)·eˣ","eˣ","x·eˣ","x·eˣ + x"], e:"Produktregel: (u·v)′ = u′v + uv′ = 1·eˣ + x·eˣ = (x + 1)·eˣ."},
+  {q:"Wie lautet die Ableitung von f(x) = sin(x)?", o:["cos(x)","−cos(x)","−sin(x)","tan(x)"], e:"(sin x)′ = cos x. Erst die zweite Ableitung ergibt −sin x."},
+  {q:"Welche Stammfunktion hat f(x) = 2x?", o:["F(x) = x² + C","F(x) = 2x² + C","F(x) = x + C","F(x) = 2 + C"], e:"Ableiten von x² ergibt 2x. Die Konstante C bleibt beim Integrieren offen."},
+  {q:"Wie lautet die Ableitung von f(x) = (3x + 1)²?", o:["6·(3x + 1)","2·(3x + 1)","3x + 1","18x"], e:"Kettenregel: äußere Ableitung 2·(3x + 1), mal innere Ableitung 3, also 6·(3x + 1)."},
+  {q:"Welche Bedingung gilt an einer Wendestelle x₀ notwendig?", o:["f″(x₀) = 0","f′(x₀) = 0","f(x₀) = 0","f‴(x₀) = 0"], e:"An einer Wendestelle wechselt die Krümmung, daher muss f″(x₀) = 0 sein. Hinreichend ist zusätzlich f‴(x₀) ≠ 0 oder ein Vorzeichenwechsel von f″."},
+  {q:"Wie lautet die Ableitung von f(x) = 5x⁴ − 2x + 7?", o:["20x³ − 2","5x³ − 2","20x³ − 2x","20x³ + 7"], e:"Summenregel: 5x⁴ → 20x³, −2x → −2, die Konstante 7 fällt weg."},
+  {q:"Berechne das Integral von 1 bis 3 über 2x dx.", o:["8","6","9","4"], e:"Stammfunktion x²: 3² − 1² = 9 − 1 = 8."}
+ ]},
+ {id:"sto", name:"Stochastik", desc:"Binomialverteilung, bedingte Wahrscheinlichkeit", q:[
+  {q:"Ein Würfel wird 60-mal geworfen. Wie groß ist der Erwartungswert für die Anzahl der Sechsen?", o:["10","6","60","1/6"], e:"Binomialverteilt mit n = 60 und p = 1/6: E(X) = n·p = 10."},
+  {q:"Wie groß ist die Varianz einer binomialverteilten Zufallsgröße mit n = 100 und p = 0,5?", o:["25","50","5","0,25"], e:"Var(X) = n·p·(1 − p) = 100·0,5·0,5 = 25."},
+  {q:"Eine Urne enthält 3 rote und 2 blaue Kugeln. Es wird zweimal ohne Zurücklegen gezogen. Wie wahrscheinlich sind zwei rote Kugeln?", o:["3/10","9/25","3/5","6/5"], e:"Pfadregel: 3/5 · 2/4 = 6/20 = 3/10. Mit Zurücklegen wären es 9/25."},
+  {q:"Welche Formel beschreibt die bedingte Wahrscheinlichkeit von A unter der Bedingung B?", o:["P(A|B) = P(A∩B) / P(B)","P(A|B) = P(A) · P(B)","P(A|B) = P(A∩B) / P(A)","P(A|B) = P(A) + P(B)"], e:"Man teilt durch die Wahrscheinlichkeit der Bedingung, hier P(B)."},
+  {q:"Wann sind die Ereignisse A und B stochastisch unabhängig?", o:["P(A∩B) = P(A)·P(B)","P(A∩B) = 0","P(A∪B) = 1","P(A) = P(B)"], e:"Unabhängig heißt: B ändert die Wahrscheinlichkeit von A nicht, formal P(A∩B) = P(A)·P(B). P(A∩B) = 0 beschreibt unvereinbare Ereignisse."},
+  {q:"Eine faire Münze wird dreimal geworfen. Wie wahrscheinlich ist genau zweimal Kopf?", o:["3/8","1/4","1/2","2/3"], e:"Binomialverteilung: (3 über 2)·(1/2)³ = 3/8."},
+  {q:"Wie wahrscheinlich ist es, mit einem fairen Würfel eine gerade Zahl zu werfen?", o:["1/2","1/3","1/6","2/3"], e:"Günstig sind 2, 4 und 6, also 3 von 6 Ergebnissen: 1/2 (Laplace)."},
+  {q:"5 % der gefertigten Teile sind defekt. Wie wahrscheinlich ist es, dass ein zufällig gewähltes Teil in Ordnung ist?", o:["0,95","0,05","0,5","0,25"], e:"Gegenereignis: 1 − 0,05 = 0,95."},
+  {q:"Bei einer Binomialverteilung gilt n = 10 und p = 0,3. Wie groß ist der Erwartungswert?", o:["3","7","0,3","10"], e:"E(X) = n·p = 10·0,3 = 3."},
+  {q:"Auf wie viele Arten kann man aus 5 Personen ein Team von 3 Personen auswählen (ohne Reihenfolge)?", o:["10","15","60","6"], e:"Binomialkoeffizient: (5 über 3) = 5·4·3 / (3·2·1) = 10."},
+  {q:"Zwei unabhängige Ereignisse haben P(A) = 0,4 und P(B) = 0,5. Wie groß ist P(A∩B)?", o:["0,2","0,9","0,1","0,45"], e:"Bei Unabhängigkeit multiplizierst du: 0,4 · 0,5 = 0,2."},
+  {q:"Auf wie viele Arten kannst du 4 verschiedene Bücher nebeneinander ins Regal stellen?", o:["24","16","12","4"], e:"4! = 4·3·2·1 = 24 Reihenfolgen."}
+ ]},
+ {id:"lin", name:"Lineare Funktionen und Gleichungssysteme", desc:"Geraden, Nullstellen, Gleichungssysteme, Ungleichungen", q:[
+  {q:"Welche Steigung hat die Gerade y = 3x − 2?", o:["3", "−2", "2/3", "1"], e:"Bei y = mx + t ist m die Steigung, hier m = 3. Das t = −2 ist der y-Achsenabschnitt."},
+  {q:"Wo liegt die Nullstelle von y = 2x − 6?", o:["x = 3", "x = −6", "x = 6", "x = −3"], e:"2x − 6 = 0 ergibt 2x = 6, also x = 3."},
+  {q:"Eine Gerade geht durch (0|1) und (2|5). Welche Steigung hat sie?", o:["2", "4", "1/2", "3"], e:"m = (5 − 1) : (2 − 0) = 4 : 2 = 2."},
+  {q:"Löse das System: x + y = 5 und x − y = 1.", o:["x = 3 und y = 2", "x = 2 und y = 3", "x = 4 und y = 1", "x = 1 und y = 4"], e:"Addiere beide Gleichungen: 2x = 6, also x = 3. Dann ist y = 5 − 3 = 2."},
+  {q:"Beim Lösen eines Gleichungssystems entsteht die Aussage 0 = 4. Was bedeutet das?", o:["Es gibt keine Lösung", "Es gibt genau eine Lösung", "Es gibt unendlich viele Lösungen", "Es gilt x = 0"], e:"Eine falsche Aussage wie 0 = 4 zeigt: Das System hat keine Lösung."},
+  {q:"Wie liegen die Geraden y = 2x + 1 und y = 2x − 3 zueinander?", o:["Parallel, ohne Schnittpunkt", "Sie schneiden sich bei (0|1)", "Sie sind identisch", "Sie stehen senkrecht aufeinander"], e:"Gleiche Steigung, aber verschiedener y-Achsenabschnitt: Die Geraden sind parallel und schneiden sich nie."},
+  {q:"Löse die Ungleichung 2x − 4 > 0.", o:["x > 2", "x < 2", "x > −2", "x > 4"], e:"2x > 4, also x > 2. Nur bei Multiplikation oder Division mit einer negativen Zahl dreht sich das Zeichen um."},
+  {q:"Wie groß ist der y-Achsenabschnitt von y = −x + 4?", o:["4", "−1", "1", "−4"], e:"Bei x = 0 ist y = 4. Der Schnittpunkt mit der y-Achse ist (0|4)."}
+ ]},
+ {id:"wur", name:"Wurzeln und Potenzen", desc:"Wurzelgesetze, Potenzgesetze, rationale Exponenten", q:[
+  {q:"Was ist √49?", o:["7", "24,5", "14", "98"], e:"7 · 7 = 49, also √49 = 7."},
+  {q:"Vereinfache √12.", o:["2√3", "3√2", "4√3", "6"], e:"√12 = √(4 · 3) = √4 · √3 = 2√3."},
+  {q:"Was ist 2⁻³?", o:["1/8", "−8", "−6", "1/6"], e:"Ein negativer Exponent bedeutet den Kehrwert: 2⁻³ = 1 : 2³ = 1/8."},
+  {q:"Vereinfache 5³ · 5².", o:["5⁵", "25⁵", "5⁶", "25⁶"], e:"Gleiche Basis: Die Exponenten werden addiert, 3 + 2 = 5."},
+  {q:"Vereinfache (a²)³.", o:["a⁶", "a⁵", "a⁸", "a⁹"], e:"Potenz einer Potenz: Die Exponenten werden multipliziert, 2 · 3 = 6."},
+  {q:"Was ist 9^(1/2)?", o:["3", "4,5", "81", "1/9"], e:"Der Exponent 1/2 bedeutet Quadratwurzel: √9 = 3."},
+  {q:"Mache den Nenner rational: 1/√2.", o:["√2/2", "√2", "1/2", "2√2"], e:"Erweitere mit √2: (1 · √2) : (√2 · √2) = √2/2."},
+  {q:"Was ist √(a²) für jede reelle Zahl a?", o:["|a|", "a", "−a", "a²"], e:"Die Wurzel ist nie negativ. Darum gilt √(a²) = |a|, auch für negatives a."},
+  {q:"Was ist 8^(2/3)?", o:["4", "16/3", "2", "8"], e:"8^(1/3) = 2 (dritte Wurzel). Dann 2² = 4."}
+ ]},
+ {id:"qua", name:"Quadratische Funktionen und Gleichungen", desc:"Parabeln, Scheitelpunkt, Lösungsformel", q:[
+  {q:"Welchen Scheitelpunkt hat y = (x − 2)² + 3?", o:["(2|3)", "(−2|3)", "(2|−3)", "(3|2)"], e:"Scheitelpunktform y = (x − d)² + e hat den Scheitel (d|e). Hier d = 2 und e = 3."},
+  {q:"Löse x² − 5x + 6 = 0.", o:["x = 2 oder x = 3", "x = −2 oder x = −3", "x = 1 oder x = 6", "x = −1 oder x = 6"], e:"Zerlegt: (x − 2)(x − 3) = 0. Probe mit Vieta: Summe 5, Produkt 6."},
+  {q:"Was bedeutet D < 0 bei einer quadratischen Gleichung (D = b² − 4ac)?", o:["Keine reelle Lösung", "Zwei Lösungen", "Genau eine Lösung", "Unendlich viele Lösungen"], e:"Unter der Wurzel steht eine negative Zahl. Im Reellen gibt es dann keine Lösung."},
+  {q:"Wie lautet die Lösungsformel für ax² + bx + c = 0?", o:["x = (−b ± √(b² − 4ac)) : (2a)", "x = (b ± √(b² − 4ac)) : (2a)", "x = (−b ± √(b² − 4ac)) : a", "x = (−b ± √(b² + 4ac)) : (2a)"], e:"Das ist die Mitternachtsformel (abc-Formel). Achte auf das Minus vor b und auf 4ac."},
+  {q:"Wie ist die Parabel y = −x² + 4 geöffnet?", o:["Nach unten", "Nach oben", "Nach links", "Nach rechts"], e:"Ein negativer Faktor vor x² öffnet die Parabel nach unten."},
+  {q:"Löse x² − 9 = 0.", o:["x = 3 oder x = −3", "Nur x = 3", "x = 9 oder x = −9", "Keine Lösung"], e:"x² = 9, also x = ±3. Es gibt immer zwei Lösungen, wenn die rechte Seite positiv ist."},
+  {q:"Wie lautet x² + 6x + 5 in Scheitelpunktform?", o:["(x + 3)² − 4", "(x + 3)² + 4", "(x − 3)² − 4", "(x + 6)² − 31"], e:"Quadratische Ergänzung: x² + 6x + 9 − 9 + 5 = (x + 3)² − 4."},
+  {q:"Welchen größten Wert nimmt y = −(x − 1)² + 5 an?", o:["5", "1", "−1", "6"], e:"Der Scheitel (1|5) ist ein Hochpunkt, weil die Parabel nach unten geöffnet ist."}
+ ]},
+ {id:"tri", name:"Trigonometrie", desc:"Sinus, Kosinus, Tangens, Bogenmaß, Graphen", q:[
+  {q:"Wie ist sin α im rechtwinkligen Dreieck definiert?", o:["Gegenkathete : Hypotenuse", "Ankathete : Hypotenuse", "Gegenkathete : Ankathete", "Hypotenuse : Gegenkathete"], e:"Merke: Sinus = Gegenkathete durch Hypotenuse (GK/H), Kosinus = AK/H, Tangens = GK/AK."},
+  {q:"Wie ist tan α definiert?", o:["Gegenkathete : Ankathete", "Ankathete : Hypotenuse", "Gegenkathete : Hypotenuse", "Hypotenuse : Ankathete"], e:"tan α = sin α : cos α = Gegenkathete : Ankathete."},
+  {q:"Wie viel sind 180° im Bogenmaß?", o:["π", "π/2", "2π", "180"], e:"Der Vollkreis 360° entspricht 2π, also entsprechen 180° dem Wert π."},
+  {q:"Was ist sin 30°?", o:["0,5", "√3/2", "1", "√2/2"], e:"Das ist ein Standardwert: sin 30° = 1/2."},
+  {q:"Was ist cos 0°?", o:["1", "0", "−1", "0,5"], e:"Am Einheitskreis liegt der Punkt bei 0° auf (1|0). Der x-Wert ist der Kosinus."},
+  {q:"Welche Amplitude hat y = 3 · sin(x)?", o:["3", "1", "2π", "6"], e:"Die Amplitude ist der Faktor vor dem Sinus. Die Funktion schwingt zwischen −3 und 3."},
+  {q:"Welche Periode hat y = sin(x)?", o:["2π (also 360°)", "π (also 180°)", "π/2", "4π"], e:"Nach 2π wiederholt sich der Graph."},
+  {q:"Hypotenuse 10 und α = 30°. Wie lang ist die Gegenkathete von α?", o:["5", "8,66", "20", "10"], e:"Gegenkathete = Hypotenuse · sin α = 10 · 0,5 = 5."},
+  {q:"Wie viel sind 90° im Bogenmaß?", o:["π/2", "π", "2π/3", "90"], e:"90° ist ein Viertel des Vollkreises: 2π : 4 = π/2."}
+ ]},
+ {id:"exp", name:"Exponentialfunktionen und Logarithmus", desc:"Wachstum, Zerfall, Logarithmus, Exponentialgleichungen", q:[
+  {q:"Was gilt für f(x) = a · bˣ mit a > 0 und b > 1?", o:["Der Wert wächst exponentiell", "Der Wert fällt exponentiell", "Der Wert bleibt konstant", "Der Wert wächst linear"], e:"Mit b > 1 wird der Wert pro Schritt mit demselben Faktor multipliziert und wächst immer schneller."},
+  {q:"Was ist log₂ 8?", o:["3", "4", "2", "16"], e:"log₂ 8 fragt: 2 hoch was ergibt 8? 2³ = 8, also 3."},
+  {q:"Was ist log₁₀ 1000?", o:["3", "10", "100", "1"], e:"10³ = 1000, der Logarithmus ist 3."},
+  {q:"Löse 2ˣ = 16.", o:["x = 4", "x = 8", "x = 2", "x = 32"], e:"2⁴ = 16, also x = 4."},
+  {q:"100 € wachsen jedes Jahr um 5 %. Welches Wachstum ist das?", o:["Exponentiell, Faktor 1,05 pro Jahr", "Linear, plus 5 € pro Jahr", "Konstant", "Quadratisch"], e:"Jedes Jahr wird mit 1,05 multipliziert. Das ist exponentielles Wachstum."},
+  {q:"Wie viel ist nach zwei Halbwertszeiten noch übrig?", o:["1/4", "1/2", "1/8", "0"], e:"Nach jeder Halbwertszeit halbiert sich die Menge: 1/2 · 1/2 = 1/4."},
+  {q:"In welchem Punkt schneidet y = 2ˣ die y-Achse?", o:["(0|1)", "(0|0)", "(0|2)", "Gar nicht"], e:"Bei x = 0 gilt 2⁰ = 1."},
+  {q:"Was ist logₐ(1) für jede zulässige Basis a?", o:["0", "1", "a", "Nicht definiert"], e:"a⁰ = 1, also ist der Logarithmus von 1 immer 0."},
+  {q:"Wie löst du 3ˣ = 5?", o:["x = log₃(5)", "x = 5/3", "x = 3/5", "x = 5 − 3"], e:"Der Logarithmus zur Basis 3 macht die Gleichung nach x auflösbar."}
+ ]},
+ {id:"vek", name:"Vektorgeometrie", desc:"Skalarprodukt, Geraden, Strecken im Raum", q:[
+  {q:"Berechne das Skalarprodukt von a = (1|2|3) und b = (4|5|6).", o:["32","15","21","28"], e:"1·4 + 2·5 + 3·6 = 4 + 10 + 18 = 32."},
+  {q:"Woran erkennst du, dass zwei Vektoren orthogonal sind?", o:["Ihr Skalarprodukt ist 0","Sie sind Vielfache voneinander","Ihre Beträge sind gleich","Ihre Summe ist der Nullvektor"], e:"Skalarprodukt 0 bedeutet einen Winkel von 90° (bei Vektoren ungleich dem Nullvektor)."},
+  {q:"Wie lang ist der Vektor v = (3|4|0)?", o:["5","7","25","1"], e:"|v| = √(3² + 4² + 0²) = √25 = 5."},
+  {q:"Gegeben sind A(1|2|3) und B(4|6|8). Wie lautet der Vektor AB?", o:["(3|4|5)","(−3|−4|−5)","(5|8|11)","(2,5|4|5,5)"], e:"AB = B − A (Spitze minus Fuß) = (4−1 | 6−2 | 8−3) = (3|4|5)."},
+  {q:"Welche Form hat eine Geradengleichung im Raum?", o:["Stützvektor + t · Richtungsvektor","Normalenvektor + t · Stützvektor","Stützvektor · Richtungsvektor","y = m·x + c reicht im Raum aus"], e:"Eine Gerade wird durch einen Punkt (Stützvektor) und eine Richtung (Richtungsvektor) festgelegt: x = OA + t·v."},
+  {q:"Wie lautet der Mittelpunkt der Strecke AB mit A(2|4|6) und B(4|8|10)?", o:["M(3|6|8)","M(6|12|16)","M(1|2|2)","M(2|4|4)"], e:"Koordinatenweise der Mittelwert: (2+4)/2 = 3, (4+8)/2 = 6, (6+10)/2 = 8."},
+  {q:"Wie lang ist der Vektor v = (2|−2|1)?", o:["3","5","1","√5"], e:"|v| = √(4 + 4 + 1) = √9 = 3."},
+  {q:"Liegt P(3|3|5) auf der Geraden g: x = (1|1|1) + t·(1|1|2)?", o:["Ja, für t = 2","Ja, für t = 1","Nein","Nur für t = 0"], e:"Für t = 2 ergibt sich (1+2 | 1+2 | 1+4) = (3|3|5)."},
+  {q:"Welchen Winkel schließen a = (1|0|0) und b = (0|1|0) ein?", o:["90°","0°","45°","180°"], e:"Das Skalarprodukt ist 0, die Vektoren stehen senkrecht aufeinander."},
+  {q:"Was gilt für zwei parallele, aber nicht identische Geraden?", o:["Die Richtungsvektoren sind Vielfache voneinander, und es gibt keinen gemeinsamen Punkt","Sie schneiden sich in genau einem Punkt","Die Stützvektoren sind gleich","Die Richtungsvektoren sind orthogonal"], e:"Parallel: gleiche Richtung. Nicht identisch: kein gemeinsamer Punkt."},
+  {q:"Welcher Vektor ist ein Normalenvektor der Ebene E: 2x₁ + 3x₂ − x₃ = 5?", o:["(2|3|−1)","(2|3|1)","(1|1|1)","(5|2|3)"], e:"Bei der Koordinatengleichung stehen die Koeffizienten von x₁, x₂, x₃ im Normalenvektor."}
+ ]}
+]},
+{id:"d", name:"Deutsch", short:"Deutsch", color:"var(--c-d)", desc:"Wortarten, Texte schreiben, Interpretation, Medien und Epochen", topics:[
+ {id:"wor", name:"Wortarten", desc:"Nomen, Verb, Adjektiv und mehr", q:[
+  {q:"Welche Wortart ist „schnelle“ in „das schnelle Auto“?", o:["Adjektiv","Adverb","Nomen","Verb"], e:"Das Wort beschreibt das Nomen „Auto“ näher und steht vor ihm."},
+  {q:"Welche Wortart ist „sie“ in „Sie liest ein Buch“?", o:["Personalpronomen","Artikel","Adjektiv","Konjunktion"], e:"Pronomen stehen stellvertretend für ein Nomen."},
+  {q:"Welche Wortart ist „weil“?", o:["Konjunktion","Präposition","Adverb","Pronomen"], e:"„weil“ verbindet Sätze und leitet einen Nebensatz ein."},
+  {q:"Welche Wortart ist „auf“ in „auf dem Tisch“?", o:["Präposition","Adverb","Konjunktion","Artikel"], e:"Präpositionen geben Verhältnisse an und verlangen einen Fall (hier Dativ)."},
+  {q:"Welche Wortart ist „gestern“ in „Gestern regnete es“?", o:["Adverb","Adjektiv","Nomen","Präposition"], e:"Adverbien geben Umstände an (Zeit, Ort, Art) und sind nicht veränderlich."},
+  {q:"Welche Wortart sind „der“, „die“ und „das“ vor einem Nomen?", o:["Bestimmte Artikel","Personalpronomen","Adjektive","Präpositionen"], e:"Der unbestimmte Artikel wäre „ein“ oder „eine“."},
+  {q:"Welche Wortart ist „Freude“?", o:["Nomen","Verb","Adjektiv","Adverb"], e:"Auch Abstrakta sind Nomen. Nomen schreibst du groß."},
+  {q:"Welche Wortarten sind veränderlich, also deklinier- oder konjugierbar?", o:["Nomen, Verb, Adjektiv, Artikel und Pronomen","Adverb, Präposition, Konjunktion und Interjektion","Nur Verben","Nur Nomen"], e:"Adverbien, Präpositionen, Konjunktionen und Interjektionen bleiben immer gleich."},
+  {q:"In welcher Zeitform steht „Er hat gelesen“?", o:["Perfekt","Präteritum","Plusquamperfekt","Futur I"], e:"Perfekt: haben oder sein im Präsens plus Partizip II."},
+  {q:"Welche Wortart ist „ach“ in „Ach, wie schade!“?", o:["Interjektion","Adverb","Konjunktion","Artikel"], e:"Interjektionen drücken Gefühle aus."}
+ ]},
+ {id:"ana", name:"Textanalyse schreiben", desc:"Aufbau, Zitieren, Gedichte", q:[
+  {q:"Wie ist eine Textanalyse im Kern aufgebaut?", o:["Einleitung, Inhalt und Aufbau, sprachliche Mittel mit Wirkung, Fazit","Nur eine Nacherzählung","Nur eine Liste von Stilmitteln","Nur die eigene Meinung"], e:"Die Analyse untersucht, wie der Text gemacht ist und was er bewirkt."},
+  {q:"Was gehört zu einer sprachlichen Analyse?", o:["Stilmittel nennen, belegen und die Wirkung erklären","Nur Stilmittel aufzählen","Nur Fremdwörter erklären","Den Text abschreiben"], e:"Ein Stilmittel ohne Wirkung bringt keine Punkte."},
+  {q:"Wie baust du einen Analysesatz sinnvoll auf?", o:["Behauptung, Beleg (Zitat), Erklärung der Wirkung","Zitat, Zitat, Zitat","Meinung, Meinung, Beispiel","Frage, Antwort, Frage"], e:"So verbindest du Aussage und Textbeleg."},
+  {q:"Was gehört in den Schluss einer Textanalyse?", o:["Ein kurzes Fazit und gegebenenfalls eine Einordnung","Eine neue Deutung ohne Beleg","Eine vollständige Inhaltsangabe","Alle Zitate noch einmal"], e:"Der Schluss rundet ab und bringt nichts völlig Neues."},
+  {q:"Wie zitierst du richtig?", o:["Wörtlich, in Anführungszeichen, mit Zeilenangabe","Sinngemäß, ohne Kennzeichnung","Frei aus dem Gedächtnis","Ohne Anführungszeichen und ohne Angabe"], e:"Zitate müssen exakt sein und sich im Text finden lassen."},
+  {q:"Was gehört bei einem Gedicht zur formalen Analyse?", o:["Strophen, Verse, Reimschema und Metrum","Nur der Autor","Nur die Handlung","Die vollständige Biografie des Dichters"], e:"Die Form trägt zur Aussage bei."},
+  {q:"Wie heißt das Reimschema abab?", o:["Kreuzreim","Paarreim","Umarmender Reim","Haufenreim"], e:"Paarreim: aabb. Umarmender Reim: abba. Haufenreim: aaaa."},
+  {q:"Was ist der Unterschied zwischen Analyse und Interpretation?", o:["Die Analyse untersucht, die Interpretation deutet die Aussage","Es gibt keinen Unterschied","Analyse ist Meinung, Interpretation ist Fakt","Die Interpretation umfasst nur den Inhalt"], e:"Beides gehört zusammen: erst untersuchen, dann deuten."}
+ ]},
+ {id:"kur", name:"Kurzgeschichte und kreatives Schreiben", desc:"Merkmale, Aufbau, Schreibtipps", q:[
+  {q:"Was ist ein typisches Merkmal der Kurzgeschichte?", o:["Offener Anfang und offenes Ende","Ausführliche Einleitung und glückliches Ende","Viele Handlungsstränge über Jahre","Reimform"], e:"Die Geschichte beginnt mitten im Geschehen und lässt das Ende offen."},
+  {q:"Wovon erzählt eine Kurzgeschichte häufig?", o:["Von einem Ausschnitt aus dem Alltag, der eine Wendung bringt","Von Heldentaten über Generationen","Von Göttern und Sagen","Von Naturgesetzen"], e:"Ein kurzer Moment verändert die Sicht einer Figur."},
+  {q:"Was bedeutet „Wendepunkt“ in einer Erzählung?", o:["Ein Moment, in dem sich die Situation oder Einsicht der Figur ändert","Die Überschrift","Der Name des Erzählers","Das letzte Wort"], e:"Der Wendepunkt ist oft der Kern der Kurzgeschichte."},
+  {q:"Was bedeutet „show, don’t tell“?", o:["Gefühle durch Handlungen und Bilder zeigen, statt sie nur zu benennen","Immer einen Erzähler verwenden","Nur Dialoge schreiben","Keine Adjektive verwenden"], e:"Statt „Er war wütend“ schreibst du: „Er knallte die Tür zu.“"},
+  {q:"Welche Erzählzeit ist in Erzählungen üblich?", o:["Meist Präteritum, Präsens ist auch möglich","Nur Futur","Nur Plusquamperfekt","Immer Perfekt"], e:"Wichtig ist, dass du die Zeitform konsequent beibehältst."},
+  {q:"Wie schreibst du wörtliche Rede korrekt?", o:["„Komm her“, sagte er.","„Komm her,“ sagte er.","„Komm her“ sagte er.","Komm her, sagte er."], e:"Der Begleitsatz wird mit Komma abgetrennt, das Komma steht nach dem Schlusszeichen."},
+  {q:"Was macht einen guten Einstieg in eine Geschichte aus?", o:["Eine Szene oder Situation, die neugierig macht","Eine lange Erklärung aller Figuren","Das Ende der Geschichte","Eine Inhaltsangabe"], e:"Der erste Satz entscheidet, ob man weiterliest."}
+ ]},
+ {id:"sac", name:"Texte schreiben", desc:"Bericht, Brief, Kommentar, Erörterung", q:[
+  {q:"Was kennzeichnet einen Bericht?", o:["Sachlich, im Präteritum, beantwortet die W-Fragen","Persönlich und im Präsens ausgeschmückt","Mit Übertreibungen und Gefühlen","In Reimform"], e:"Wer, was, wann, wo, wie, warum: ohne Wertung."},
+  {q:"Wie unterscheidet sich ein Kommentar von einem Bericht?", o:["Der Kommentar enthält eine begründete Meinung, der Bericht nur Fakten","Der Kommentar ist immer kürzer","Der Bericht ist ein Gedicht","Es gibt keinen Unterschied"], e:"Im Kommentar nimmst du Stellung und begründest."},
+  {q:"Was gehört zu einem formellen Brief?", o:["Betreff, Anrede, sachlicher Text, Grußformel und Unterschrift","Nur ein Gruß","Smileys und Abkürzungen","Keine Anrede"], e:"Formelle Briefe sind höflich und sachlich."},
+  {q:"Welche Anrede passt, wenn du den Ansprechpartner nicht kennst?", o:["Sehr geehrte Damen und Herren,","Hallo ihr Lieben,","Hi,","Lieber Herr Direktor,"], e:"Mit Namen: „Sehr geehrte Frau Meier,“."},
+  {q:"Wie ist eine Erörterung aufgebaut?", o:["Einleitung, Hauptteil mit Argumenten, Schluss","Nur Pro-Argumente","Nur eine Frage","Nur der Schluss"], e:"Im Hauptteil stehen Argumente und Gegenargumente."},
+  {q:"Was ist bei der Charakterisierung einer Figur wichtig?", o:["Äußeres, Verhalten, Denken und Wirkung, jeweils mit Belegen","Nur das Aussehen","Nur die Handlung","Die eigene Meinung ohne Beleg"], e:"Belege aus dem Text machen die Charakterisierung überprüfbar."},
+  {q:"Wozu dienen Wörter wie „außerdem“, „jedoch“ und „deshalb“?", o:["Sie verbinden Gedanken und machen die Logik sichtbar","Sie ersetzen Argumente","Sie verkürzen den Text","Sie sind nur im Gedicht nötig"], e:"Solche Konnektoren führen die Lesenden durch deine Argumentation."},
+  {q:"Was macht ein überzeugendes Bewerbungsanschreiben aus?", o:["Bezug zur Stelle, eigene Stärken mit Beispielen, höfliches Ende","Der Lebenslauf noch einmal in Sätzen","Nur die Gehaltsvorstellung","Möglichst allgemein bleiben"], e:"Das Anschreiben ergänzt den Lebenslauf und zeigt Motivation."}
+ ]},
+ {id:"rec", name:"Rechtschreibung und Zeichensetzung", desc:"das oder dass, Komma, Groß- und Kleinschreibung", q:[
+  {q:"Wann schreibst du „das“ mit einem s?", o:["Wenn du es durch „dieses“ oder „welches“ ersetzen kannst","Immer vor einem Komma","Nur am Satzanfang","Wenn ein Nebensatz folgt"], e:"Sonst ist es die Konjunktion „dass“."},
+  {q:"Welcher Satz ist richtig geschrieben?", o:["Das Laufen macht mir Spaß.","Ich laufe Gerne.","Er ist Müde.","Wir gehen Spazieren."], e:"Verben werden zu Nomen, wenn ein Artikel davorsteht: „das Laufen“."},
+  {q:"Wo steht das Komma richtig?", o:["Wir kaufen Äpfel, Birnen und Bananen.","Wir kaufen Äpfel, Birnen, und Bananen.","Wir kaufen, Äpfel Birnen und Bananen.","Wir kaufen Äpfel Birnen, und Bananen."], e:"Vor „und“ und „oder“ steht in einer Aufzählung kein Komma."},
+  {q:"Welcher Satz ist richtig?", o:["Ihr seid pünktlich. Seit gestern regnet es.","Ihr seit pünktlich. Seid gestern regnet es.","Ihr seid pünktlich. Seid gestern regnet es.","Ihr seit pünktlich. Seit gestern regnet es."], e:"„seid“ gehört zum Verb sein. „seit“ gibt einen Zeitpunkt an."},
+  {q:"Wann schreibst du „ß“?", o:["Nach langem Vokal oder Doppellaut, zum Beispiel „Fuß“ und „heiß“","Nach kurzem Vokal, zum Beispiel „muss“","Immer am Wortanfang","Nie, es gibt kein ß mehr"], e:"Nach kurzem Vokal schreibst du „ss“: „muss“, „Fass“."},
+  {q:"Wann steht bei einem Relativsatz ein Komma?", o:["Immer: Relativsätze werden durch Kommas abgetrennt","Nie","Nur am Satzende","Nur bei „dass“"], e:"Beispiel: „Das Buch, das ich lese, ist spannend.“"},
+  {q:"Wo steht ein Doppelpunkt richtig?", o:["Vor einer Aufzählung oder wörtlichen Rede","Vor jedem Komma","Nach jeder Überschrift","Vor jedem Nebensatz"], e:"Beispiel: „Ich brauche: Brot, Milch und Eier.“"},
+  {q:"Welcher Satz ist richtig geschrieben?", o:["Er hat gestern Abend lange gelesen.","Er hat Gestern abend lange gelesen.","er hat gestern Abend lange gelesen.","Er hat gestern abend lange gelesen."], e:"Satzanfang und Nomen („Abend“) schreibst du groß. „gestern“ ist ein Adverb."}
+ ]},
+ {id:"sat", name:"Satzglieder und Satzarten", desc:"Subjekt, Objekt, Fälle, Nebensatz", q:[
+  {q:"Was ist das Subjekt in „Die Katze fängt eine Maus“?", o:["Die Katze","eine Maus","fängt","Die Katze fängt"], e:"Du fragst: Wer oder was fängt eine Maus?"},
+  {q:"In welchem Fall steht „eine Maus“ in „Die Katze fängt eine Maus“?", o:["Akkusativ","Nominativ","Dativ","Genitiv"], e:"Das Akkusativobjekt erfragst du mit „Wen oder was?“."},
+  {q:"Mit welcher Frage erfragst du den Dativ?", o:["Wem?","Wen oder was?","Wessen?","Wer oder was?"], e:"Wessen? = Genitiv, Wen oder was? = Akkusativ, Wer oder was? = Nominativ."},
+  {q:"Was ist ein Nebensatz?", o:["Ein Satz, der von einem Hauptsatz abhängt, das Verb steht meist am Ende","Ein Satz ohne Verb","Ein Satz, der immer mit dem Verb beginnt","Ein Satz in Klammern"], e:"Beispiel: „Ich bleibe zu Hause, weil es regnet.“"},
+  {q:"Welche Satzart ist „Wie spät ist es?“", o:["Fragesatz","Aussagesatz","Aufforderungssatz","Ausrufesatz"], e:"Fragesätze enden mit einem Fragezeichen."},
+  {q:"Was ist das Prädikat?", o:["Das Verb, also die Satzaussage","Das Subjekt","Das Objekt","Die Präposition"], e:"Das Prädikat sagt, was geschieht oder ist."}
+ ]},
+ {id:"epo", name:"Epochen", desc:"Von der Aufklärung bis zum Expressionismus", q:[
+  {q:"Welche Epoche steht für Vernunft und Mündigkeit des Menschen?", o:["Aufklärung","Romantik","Expressionismus","Barock"], e:"Die Aufklärung (18. Jahrhundert) fordert, den eigenen Verstand zu gebrauchen und sich aus selbst verschuldeter Unmündigkeit zu befreien."},
+  {q:"Goethes Briefroman „Die Leiden des jungen Werther“ (1774) gehört zu welcher Epoche?", o:["Sturm und Drang","Weimarer Klassik","Realismus","Naturalismus"], e:"Gefühl, Individuum und Genie stehen gegen Regeln und Konventionen: typisch Sturm und Drang."},
+  {q:"Welches Ideal prägt die Weimarer Klassik von Goethe und Schiller?", o:["Humanität, Harmonie und Ausgewogenheit","Sehnsucht nach dem Unendlichen","Schonungslose Gesellschaftskritik","Spiel mit Sprache und Zufall"], e:"Die Klassik sucht Ausgleich von Vernunft und Gefühl und stellt die Humanität in den Mittelpunkt."},
+  {q:"Welches Motiv ist typisch für die Romantik?", o:["Sehnsucht, Natur und die „blaue Blume“","Fabrikarbeit und soziale Not","Großstadt und Weltuntergang","Rationale Gesellschaftsordnung"], e:"Die blaue Blume (Novalis) steht für die Sehnsucht nach dem Unendlichen."},
+  {q:"Fontanes „Effi Briest“ gehört zu welcher Epoche?", o:["Poetischer Realismus","Barock","Expressionismus","Sturm und Drang"], e:"Fontane gilt als bedeutender Vertreter des Realismus im 19. Jahrhundert und zeigt Gesellschaft und Konventionen."},
+  {q:"Welches Merkmal passt zum offenen Drama, etwa zu Büchners „Woyzeck“?", o:["Lose Szenenfolge ohne klassische Akteinteilung","Strenge Einheit von Ort, Zeit und Handlung","Nur Personen von hohem Stand","Fünf Akte mit Höhepunkt in der Mitte"], e:"Das offene Drama reiht Szenen locker aneinander. Die anderen Optionen beschreiben das geschlossene Drama."},
+  {q:"Welche Themen prägen den Expressionismus (etwa 1910 bis 1925)?", o:["Großstadt, Angst, Krieg und Entfremdung","Idylle und Heimatliebe","Höfische Liebe und Ritterideale","Vergänglichkeit und Memento mori"], e:"Memento mori gehört zum Barock. Der Expressionismus drückt Krisenerfahrung in starken Bildern aus."},
+  {q:"Welche Epoche ist von Vergänglichkeit, „Memento mori“ und „Vanitas“ geprägt?", o:["Barock","Aufklärung","Realismus","Klassik"], e:"Der Barock (17. Jahrhundert) ist von den Erfahrungen des Dreißigjährigen Krieges geprägt und betont die Vergänglichkeit."},
+  {q:"Schillers Drama „Die Räuber“ (1781) gehört zu welcher Epoche?", o:["Sturm und Drang","Romantik","Realismus","Expressionismus"], e:"Der junge Schiller schreibt gegen Zwang und Konvention an: typisch Sturm und Drang."},
+  {q:"Lessings „Nathan der Weise“ steht für welche Epoche und welches Anliegen?", o:["Aufklärung, Toleranz zwischen den Religionen","Romantik, Sehnsucht nach dem Mittelalter","Naturalismus, Milieustudie","Barock, Vergänglichkeit"], e:"Die Ringparabel wirbt für Toleranz und Vernunft: ein Kerntext der Aufklärung."},
+  {q:"Was bezeichnet der Begriff „Vormärz“?", o:["Die Zeit vor der Märzrevolution 1848 mit politisch engagierter Literatur","Die Zeit vor dem Dreißigjährigen Krieg","Die Zeit nach dem Ersten Weltkrieg","Eine Stilrichtung der Klassik"], e:"Autoren wie Büchner und Heine kritisieren die Verhältnisse unter der Zensur."},
+  {q:"Welches Merkmal passt zum Naturalismus (etwa 1880 bis 1900)?", o:["Genaue Darstellung von Milieu und Alltag, oft sozialer Not","Verklärung der Natur","Strenge Versform und Harmonie","Märchenhafte Phantasiewelten"], e:"Der Naturalismus will die Wirklichkeit möglichst genau abbilden, auch Armut und Elend."}
+ ]},
+ {id:"sti", name:"Stilmittel und Rhetorik", desc:"Metapher, Anapher, Erzählsituation", q:[
+  {q:"Was ist eine Metapher?", o:["Bildhafte Übertragung ohne „wie“, etwa „der Zahn der Zeit“","Ein Vergleich mit „wie“","Die Wiederholung am Satzanfang","Eine starke Übertreibung"], e:"Bei der Metapher fehlt das Vergleichswort. Mit „wie“ wäre es ein Vergleich."},
+  {q:"Wie heißt die Wiederholung desselben Wortes am Anfang aufeinanderfolgender Sätze oder Verse?", o:["Anapher","Alliteration","Antithese","Ellipse"], e:"Anapher: gleicher Anfang. Alliteration wäre der gleiche Anfangslaut innerhalb einer Wortgruppe."},
+  {q:"Eine Frage wird gestellt, ohne dass eine Antwort erwartet wird. Wie heißt dieses Stilmittel?", o:["Rhetorische Frage","Ellipse","Euphemismus","Parataxe"], e:"Die rhetorische Frage verstärkt eine Aussage, indem die Antwort als selbstverständlich gilt."},
+  {q:"Was kennzeichnet Parataxe?", o:["Aneinanderreihung gleichrangiger Sätze","Viele Nebensätze unter einem Hauptsatz","Das Weglassen von Satzteilen","Die Umstellung der Wortfolge"], e:"Parataxe = Satzreihe. Das Gegenstück, die Hypotaxe, ist ein Satzgefüge mit Nebensätzen."},
+  {q:"Was ist ein Euphemismus?", o:["Beschönigende Umschreibung, etwa „entschlafen“ für „sterben“","Eine Übertreibung ins Extreme","Die Gegenüberstellung von Gegensätzen","Der Gleichklang von Anfangslauten"], e:"Der Euphemismus mildert oder verschleiert Unangenehmes."},
+  {q:"Ein allwissender Erzähler kennt die Gedanken mehrerer Figuren. Welche Erzählsituation ist das?", o:["Auktoriales Erzählen","Personales Erzählen","Ich-Erzählung","Neutrales Erzählen"], e:"Personal: Sicht an eine Figur gebunden. Neutral: nur Äußeres, ohne Einblick in Gedanken."},
+  {q:"Was ist eine Antithese?", o:["Gegenüberstellung gegensätzlicher Begriffe oder Gedanken","Wiederholung am Versende","Das Weglassen von Satzteilen","Gleichklang der Endungen"], e:"Beispiel: „Himmelhoch jauchzend, zu Tode betrübt“."},
+  {q:"Was versteht man unter Ironie?", o:["Das Gegenteil des Gemeinten wird gesagt","Eine starke Übertreibung","Eine Aufzählung","Ein Gleichklang von Lauten"], e:"Die Ironie zeigt sich im Kontrast: Man sagt „Tolles Wetter“ bei Dauerregen."},
+  {q:"Was ist ein Enjambement?", o:["Ein Satz läuft über das Versende in die nächste Zeile","Ein Reim innerhalb einer Zeile","Eine Wiederholung am Zeilenanfang","Ein Wechsel der Erzählperspektive"], e:"Das Enjambement (Zeilensprung) durchbricht die Einheit von Vers und Satz."},
+  {q:"Welches Stilmittel liegt vor in „Der Wind flüsterte durch die Gassen“?", o:["Personifikation","Hyperbel","Ellipse","Klimax"], e:"Dem Wind wird eine menschliche Handlung zugeschrieben."},
+  {q:"Was ist eine Klimax?", o:["Eine Steigerung in mehreren Stufen","Eine Abschwächung in mehreren Stufen","Eine Wiederholung","Eine Umstellung der Wortfolge"], e:"Beispiel: „Er kam, sah und siegte“ steigert sich zum Höhepunkt. Das Gegenteil heißt Antiklimax."}
+ ]},
+ {id:"ess", name:"Essay, Interpretation und Aufklärung", desc:"Essay, Interpretationsaufsatz, Zitieren, Epochen", q:[
+  {q:"Was kennzeichnet einen Essay?", o:["Eine persönliche, nachdenkende Auseinandersetzung mit einem Thema mit freierem Aufbau", "Eine streng gegliederte Pro-und-Kontra-Erörterung", "Eine rein neutrale Wiedergabe von Fakten", "Eine Nacherzählung der Handlung"], e:"Ein Essay verbindet Argumente, Beispiele und eigene Gedanken. Er darf persönlicher und freier gebaut sein als eine Erörterung."},
+  {q:"Was verlangt ein Interpretationsaufsatz?", o:["Eine Deutung, die du mit Textbelegen begründest", "Eine Nacherzählung", "Eine Meinung ohne Belege", "Eine Liste mit Fakten über den Autor"], e:"Aufstellen, Belegen, Erklären: Deine Deutung muss am Text überprüfbar sein."},
+  {q:"In welcher Zeitform schreibst du eine Interpretation?", o:["Präsens", "Präteritum", "Perfekt", "Futur"], e:"Interpretationen stehen im Präsens. Vorzeitiges steht im Perfekt."},
+  {q:"Was gehört in die Einleitung einer Interpretation?", o:["Autor, Titel, Textsorte, Thema und Deutungshypothese", "Nur eine Inhaltsangabe", "Das Fazit", "Alle wichtigen Zitate"], e:"Die Einleitung nennt die Eckdaten und führt zum Thema hin. Eine Deutungshypothese gibt die Richtung vor."},
+  {q:"Wie belegst du eine Textstelle richtig?", o:["Wörtlich in Anführungszeichen mit Zeilenangabe", "Ohne Anführungszeichen, aber mit Seitenzahl", "Nur durch die Seitenzahl im Internet", "Gar nicht, wenn du sie sinngemäß wiedergibst"], e:"Wörtliche Zitate stehen in Anführungszeichen, danach die Stelle, zum Beispiel (Z. 12)."},
+  {q:"Welches Merkmal passt zum Sturm und Drang?", o:["Auflehnung gegen Zwänge und Betonung des Gefühls", "Reine Vernunftgläubigkeit", "Ideal des Ausgleichs und der Harmonie", "Gedanken an die Vergänglichkeit des Lebens"], e:"Der Sturm und Drang (ca. 1767 bis 1785) setzt auf Gefühl, Genie und Freiheit, zum Beispiel der junge Goethe."},
+  {q:"Wofür steht Kants Wahlspruch „Sapere aude“?", o:["Habe Mut, dich deines eigenen Verstandes zu bedienen", "Erkenne dich selbst", "Ich denke, also bin ich", "Nutze den Tag"], e:"Kant fasste so die Aufklärung zusammen: selbst denken statt blind zu folgen."}
+ ]},
+ {id:"med", name:"Rhetorik, Medien und Fake News", desc:"Ethos, Pathos, Logos, Quellenkritik, Manipulation", q:[
+  {q:"Was bedeutet Pathos in der Rhetorik?", o:["Der Appell an die Gefühle", "Der Appell an die Glaubwürdigkeit", "Der Appell an den Verstand", "Der Aufbau der Rede"], e:"Pathos spricht Emotionen an, Ethos die Glaubwürdigkeit des Redners, Logos den Verstand."},
+  {q:"Was bedeutet Logos in der Rhetorik?", o:["Überzeugen durch Argumente und Fakten", "Überzeugen durch Gefühle", "Überzeugen durch Autorität", "Überzeugen durch Humor"], e:"Logos stützt sich auf Vernunft: Argumente, Belege, Zahlen."},
+  {q:"Wie prüfst du eine verdächtige Nachricht am besten?", o:["Quelle prüfen und mit einer zweiten unabhängigen Quelle vergleichen", "Auf die Anzahl der Likes schauen", "Glauben, wenn sie starke Gefühle weckt", "Glauben, wenn viele sie teilen"], e:"Likes und Gefühle sagen nichts über Wahrheit. Zähl auf Quellenprüfung und Gegenrecherche."},
+  {q:"Was ist Clickbait?", o:["Eine reißerische Überschrift, die Klicks ködern soll", "Ein verschlüsselter Link", "Ein Werbeblocker", "Eine geprüfte Eilmeldung"], e:"Clickbait macht neugierig, hält aber oft nicht, was die Überschrift verspricht."},
+  {q:"Was unterscheidet einen Kommentar von einem Bericht?", o:["Der Kommentar äußert und begründet eine Meinung", "Der Kommentar ist erfunden", "Der Bericht enthält die Meinung des Autors", "Es gibt keinen Unterschied"], e:"Der Bericht informiert sachlich, der Kommentar bewertet und argumentiert."},
+  {q:"Was versteht man unter einer Filterblase?", o:["Algorithmen zeigen vor allem Inhalte, die zu deinen bisherigen Interessen passen", "Eine Verschlüsselung für Nachrichten", "Ein Programm, das Werbung entfernt", "Eine geschlossene Chatgruppe"], e:"Dadurch siehst du weniger abweichende Meinungen, und dein Bild kann einseitig werden."},
+  {q:"Was ist ein Strohmann-Argument?", o:["Man verzerrt die Position des Gegners, um sie leichter anzugreifen", "Man beruft sich auf einen Experten", "Man wiederholt das eigene Argument", "Man gibt dem Gegner recht"], e:"Man greift eine übertriebene oder falsche Version der Gegenposition an, nicht die echte."},
+  {q:"Wie belegst du eine Internetquelle korrekt?", o:["Mit Autor, Titel, URL und Abrufdatum", "Nur mit dem Wort „Google“", "Nur mit dem Namen der Seite", "Gar nicht"], e:"So kann jeder die Quelle finden und prüfen. Das Abrufdatum ist wichtig, weil Seiten sich ändern."}
+ ]},
+ {id:"spr", name:"Sprache und Aufsatz", desc:"Indirekte Rede, dass oder das, Erörterung", q:[
+  {q:"Welcher Modus wird in der indirekten Rede üblicherweise verwendet?", o:["Konjunktiv I","Indikativ Perfekt","Imperativ","Immer Konjunktiv II"], e:"„Er sagt, er habe keine Zeit.“ Konjunktiv II steht nur, wenn der Konjunktiv I nicht vom Indikativ zu unterscheiden ist."},
+  {q:"Welcher Satz ist richtig geschrieben?", o:["Ich weiß, dass du kommst.","Ich weiß, das du kommst.","Das Buch, dass ich lese, ist gut.","Er sagt das er müde ist."], e:"„dass“ ist die Konjunktion. „das“ ersetzt du durch „dieses“ oder „welches“ (Artikel oder Pronomen). Im Satz „Das Buch, das ich lese …“ ist es ein Relativpronomen."},
+  {q:"Welcher Fall folgt in der Standardsprache auf „wegen“?", o:["Genitiv","Dativ","Akkusativ","Nominativ"], e:"Standardsprachlich heißt es „wegen des Regens“. Der Dativ ist umgangssprachlich verbreitet."},
+  {q:"Woraus besteht ein vollständiges Argument in der Erörterung?", o:["These, Begründung und Beispiel","Nur These und Fazit","Frage, Antwort und Zitat","Einleitung, Hauptteil und Schluss"], e:"Einleitung, Hauptteil und Schluss ist der Aufbau des ganzen Textes, nicht eines einzelnen Arguments."},
+  {q:"Wie schreibst du eine Inhaltsangabe?", o:["Sachlich, im Präsens, ohne wörtliche Rede","Ausführlich im Präteritum mit Gefühlen","Mit eigener Meinung und Ausrufen","In der Ich-Form mit vielen Zitaten"], e:"Eine Inhaltsangabe fasst knapp und neutral zusammen, im Präsens und ohne Wertung."},
+  {q:"In welcher Zeitform schreibst du eine Textanalyse?", o:["Präsens","Präteritum","Plusquamperfekt","Futur II"], e:"Analysen und Interpretationen stehen im Präsens. Nur Vorzeitiges steht im Perfekt."},
+  {q:"Welcher Satz ist richtig gesetzt?", o:["Er sagte, dass er morgen kommt.","Er sagte dass, er morgen kommt.","Er sagte dass er morgen, kommt.","Er sagte, dass, er morgen kommt."], e:"Das Komma steht vor dem Nebensatz mit „dass“, nicht dahinter."},
+  {q:"Was gehört in die Einleitung einer Textanalyse?", o:["Autor, Titel, Textsorte, Erscheinungsjahr und Thema","Die eigene Meinung zum Text","Eine vollständige Deutung","Alle Stilmittel des Textes"], e:"Die Einleitung orientiert die Leser knapp. Deutung und Stilmittel folgen im Hauptteil."},
+  {q:"Wie belegst du eine Aussage in der Textanalyse?", o:["Mit einem Zitat samt Zeilenangabe","Mit einer Vermutung","Mit einem Vergleich zu einem anderen Text","Ohne Beleg, die Deutung genügt"], e:"Zitat und Zeilenangabe machen die Deutung überprüfbar."}
+ ]}
+]},
+{id:"e", name:"Englisch", short:"Englisch", color:"var(--c-e)", desc:"Grammar, Vocabulary, Writing and Analysis", topics:[
+ {id:"gra", name:"Grammar", desc:"Tenses, conditionals, passive, reported speech", q:[
+  {q:"If I ___ more time, I would learn Spanish.", o:["had","have","would have","will have"], e:"Conditional type II: if + simple past, would + infinitive."},
+  {q:"She ___ in Munich since 2020.", o:["has lived","lived","is living","had lived"], e:"Since + Zeitpunkt, und die Situation dauert an: present perfect."},
+  {q:"When I arrived at the station, the train ___ already.", o:["had left","has left","left","was leaving"], e:"Past perfect für Vorzeitigkeit: Der Zug war schon vor meiner Ankunft weg."},
+  {q:"The report ___ by the team last week.", o:["was finished","finished","has been finished","is finished"], e:"Passiv im simple past: was + past participle. „Last week“ verlangt eine Vergangenheitsform."},
+  {q:"„I will call you tomorrow,“ she said. → She said that she ___ me the next day.", o:["would call","will call","calls","called"], e:"Backshift in der indirekten Rede: will → would, tomorrow → the next day."},
+  {q:"If she had studied harder, she ___ the exam.", o:["would have passed","would pass","had passed","will pass"], e:"Conditional type III (unerfüllbar in der Vergangenheit): if + past perfect, would have + past participle."},
+  {q:"The woman ___ car was stolen called the police.", o:["whose","who","which","whom"], e:"„whose“ zeigt Besitz an: die Frau, deren Auto gestohlen wurde."},
+  {q:"He asked me: „Do you like tea?“ → He asked me ___.", o:["if I liked tea","did I like tea","that I liked tea","if did I like tea"], e:"Indirekte Ja/Nein-Frage: if oder whether, normale Satzstellung, Backshift."},
+  {q:"I look forward to ___ you.", o:["seeing","see","saw","be seeing"], e:"„to“ ist hier eine Präposition, danach folgt das Gerund."},
+  {q:"My brother is ___ than I am.", o:["taller","more tall","tallest","most tall"], e:"Einsilbige Adjektive steigerst du mit -er: tall, taller, tallest."},
+  {q:"By next year, I ___ my studies.", o:["will have finished","will finish","have finished","finished"], e:"Future perfect: Etwas ist bis zu einem Zeitpunkt in der Zukunft abgeschlossen."},
+  {q:"You ___ smoke here. It is forbidden.", o:["must not","don’t have to","needn’t","may be"], e:"„must not“ = darf nicht. „don’t have to“ heißt nur: muss nicht."},
+  {q:"I have been waiting ___ two hours.", o:["for","since","during","at"], e:"for + Zeitspanne, since + Zeitpunkt."}
+ ]},
+ {id:"voc", name:"Vocabulary", desc:"False friends and linking words", q:[
+  {q:"What does „actually“ mean?", o:["in fact (tatsächlich)","at the moment (aktuell)","finally (schließlich)","possibly (eventuell)"], e:"„actually“ heißt tatsächlich oder eigentlich. Aktuell heißt „current“ oder „at the moment“."},
+  {q:"What does „eventually“ mean?", o:["schließlich, am Ende","eventuell","ereignisreich","zufällig"], e:"„eventuell“ heißt „possibly“ oder „perhaps“. „eventually“ bedeutet „in the end“."},
+  {q:"What does „sensible“ mean?", o:["vernünftig","sensibel","empfindlich","sinnlich"], e:"„sensibel“ heißt „sensitive“. „sensible“ meint vernünftig."},
+  {q:"Which linking word expresses contrast?", o:["however","therefore","moreover","for instance"], e:"however = jedoch, therefore = deshalb, moreover = außerdem, for instance = zum Beispiel."},
+  {q:"Which linking word introduces a concession?", o:["although","because","so that","in addition"], e:"„Although“ räumt etwas ein und leitet einen Gegensatz ein: Although it rained, we went out."},
+  {q:"Which closing fits a letter that begins with „Dear Sir or Madam“?", o:["Yours faithfully","Yours sincerely","Best wishes","See you"], e:"Ohne Namen des Empfängers: Yours faithfully. Mit Namen (Dear Mr Smith): Yours sincerely."},
+  {q:"What does „chef“ mean in English?", o:["Koch","Chef, Vorgesetzter","Hauptmann","Küchenhilfe"], e:"Der Chef heißt „boss“ oder „manager“."},
+  {q:"What does „to become“ mean?", o:["werden","bekommen","bleiben","beginnen"], e:"„bekommen“ heißt „to get“ oder „to receive“."},
+  {q:"What does „gift“ mean?", o:["Geschenk","Gift","Gabe zum Essen","Gewinn"], e:"Gift heißt auf Englisch „poison“."},
+  {q:"Which linking word adds another argument?", o:["moreover","nevertheless","whereas","unless"], e:"moreover = außerdem. nevertheless = trotzdem, whereas = während (Gegensatz), unless = es sei denn."},
+  {q:"Which word means „trotzdem“?", o:["nevertheless","therefore","besides","meanwhile"], e:"nevertheless = trotzdem. therefore = deshalb, besides = außerdem, meanwhile = inzwischen."}
+ ]},
+ {id:"wri", name:"Writing and Analysis", desc:"Comment, text analysis, style devices", q:[
+  {q:"How do you structure a comment?", o:["Introduction, arguments for and against, own opinion as conclusion","Summary of the text, then a list of quotations","Only arguments for, no conclusion","Chronological retelling of the plot"], e:"A comment weighs arguments and ends with your own well-founded opinion."},
+  {q:"What is a simile?", o:["A comparison using „like“ or „as“","A comparison without „like“ or „as“","An exaggeration","A repetition of initial sounds"], e:"A metaphor works without „like“ or „as“. A simile uses them."},
+  {q:"In which tense do you write a literary analysis?", o:["Simple present","Simple past","Past perfect","Future"], e:"Analyses are written in the simple present: The author uses …"},
+  {q:"Which sentence belongs in a text analysis?", o:["The author uses repetition to stress the narrator’s fear (l. 12).","I really liked the story because it was fun.","Yesterday I read an interesting text.","The text is bad, so nobody should read it."], e:"A good analysis names the device, its effect and the evidence, here with a line reference."},
+  {q:"What does a good topic sentence do?", o:["It names the main point of the paragraph","It repeats the title","It ends the essay","It lists all new vocabulary"], e:"The topic sentence tells the reader what the paragraph is about."},
+  {q:"What belongs in the introduction of a text analysis?", o:["Title, author, text type, date and topic","Your own life story","A summary of every paragraph","The final conclusion"], e:"The introduction gives the basic facts and the topic in one or two sentences."},
+  {q:"What belongs in the conclusion of a comment?", o:["Your own opinion, based on the arguments","A completely new argument","A list of quotations","An apology to the reader"], e:"The conclusion sums up and states your own well-founded opinion."},
+  {q:"Which opening fits a formal e-mail?", o:["I am writing to enquire about …","Hey there, quick question …","What’s up?","Yo,"], e:"Formal register: complete sentences, polite phrases, no slang."},
+  {q:"What is irony?", o:["Saying the opposite of what is meant","Repeating a sound","Comparing with „like“","Exaggerating strongly"], e:"Example: „What lovely weather,“ said during a storm."},
+  {q:"What does „l. 5“ stand for in a reference?", o:["line 5","level 5","list 5","letter 5"], e:"„l.“ = line, „ll.“ = lines. Always give references for your evidence."},
+  {q:"„I walked into the room and felt afraid.“ Which narrator is this?", o:["First-person narrator","Third-person narrator","Omniscient narrator","Second-person narrator"], e:"The narrator says „I“ and is part of the story."},
+  {q:"Which sentence contains a metaphor?", o:["Time is a thief.","Time is like a thief.","Time passes quickly.","It is five o’clock."], e:"A metaphor equates two things without „like“ or „as“."}
+ ]}
+]},
+{id:"g", name:"Geschichte", short:"Geschichte", color:"var(--c-g)", desc:"Kaiserreich bis Wiedervereinigung", topics:[
+ {id:"kai", name:"Kaiserreich und Weimarer Republik", desc:"1871 bis 1933", q:[
+  {q:"Wann wurde das Deutsche Kaiserreich gegründet?", o:["18. Januar 1871","9. November 1918","30. Januar 1933","1. August 1914"], e:"Die Proklamation fand 1871 im Spiegelsaal von Versailles statt, Wilhelm I. wurde Deutscher Kaiser."},
+  {q:"Welche Rolle hatte Otto von Bismarck im Kaiserreich?", o:["Reichskanzler und prägender Politiker bis 1890","Erster Reichspräsident","Deutscher Kaiser","Außenminister der Weimarer Republik"], e:"Bismarck war von 1871 bis 1890 Reichskanzler. Dann entließ ihn Wilhelm II."},
+  {q:"Was bedeutete der „Burgfrieden“ zu Beginn des Ersten Weltkriegs?", o:["Die Parteien stellten innenpolitische Streitigkeiten für die Kriegszeit zurück","Ein Waffenstillstand an der Westfront","Der Friedensvertrag mit Russland","Das Verbot aller Parteien"], e:"Burgfrieden = innenpolitischer Waffenstillstand: Auch die SPD stimmte 1914 den Kriegskrediten zu."},
+  {q:"Wann wurde in Deutschland die Republik ausgerufen?", o:["9. November 1918","11. August 1919","28. Juni 1919","30. Januar 1933"], e:"Am 9. November 1918 rief Philipp Scheidemann die Republik aus, der Kaiser dankte ab. Am 11. August 1919 trat die Weimarer Verfassung in Kraft."},
+  {q:"Was regelte der Versailler Vertrag von 1919 unter anderem?", o:["Gebietsabtretungen, Reparationen und Rüstungsbeschränkungen für Deutschland","Eine Aufteilung Deutschlands in Besatzungszonen","Den sofortigen Beitritt Deutschlands zum Völkerbund","Die Gründung der EU"], e:"Der Vertrag belastete die junge Republik schwer. Deutschland trat dem Völkerbund erst 1926 bei."},
+  {q:"Welches Staatsoberhaupt sah die Weimarer Reichsverfassung vor?", o:["Den vom Volk gewählten Reichspräsidenten","Den Kaiser","Den Bundespräsidenten","Den Reichsverweser"], e:"Der Reichspräsident hatte eine starke Stellung, unter anderem durch den Artikel 48."},
+  {q:"Was erlaubte Artikel 48 der Weimarer Reichsverfassung?", o:["Der Reichspräsident konnte Notverordnungen erlassen","Der Reichstag konnte den Kanzler wählen","Die Länder erhielten ein Vetorecht","Die Pressefreiheit wurde abgeschafft"], e:"In der Krise ab 1930 regierten Präsidialkabinette mit Notverordnungen am Reichstag vorbei."},
+  {q:"Was war die Hyperinflation von 1923?", o:["Ein extremer Geldwertverlust, der Ersparnisse entwertete","Die Folge des Börsencrashs in New York","Ein Wirtschaftsboom nach dem Dawes-Plan","Eine Währungsreform nach 1945"], e:"Ruhrbesetzung und Reparationen trieben die Inflation. Die Rentenmark beendete sie Ende 1923. Der Börsencrash von 1929 löste die Weltwirtschaftskrise aus."}
+ ]},
+ {id:"ns", name:"Nationalsozialismus", desc:"1933 bis 1945", q:[
+  {q:"Wann wurde Adolf Hitler zum Reichskanzler ernannt?", o:["30. Januar 1933","9. November 1923","1. September 1939","8. Mai 1945"], e:"Reichspräsident Hindenburg ernannte Hitler am 30. Januar 1933. Man spricht von der „Machtübernahme“ oder „Machtübertragung“."},
+  {q:"Was bewirkte das Ermächtigungsgesetz von 1933?", o:["Die Regierung konnte Gesetze ohne den Reichstag erlassen","Es verbot nur die KPD","Es führte die Wehrpflicht wieder ein","Es regelte die Nürnberger Rassengesetze"], e:"Am 23. März 1933 stimmte der Reichstag zu. Damit war die Gewaltenteilung praktisch aufgehoben."},
+  {q:"Welche Bedeutung hatten die Nürnberger Gesetze von 1935?", o:["Sie schufen die rechtliche Grundlage für die Ausgrenzung von Juden","Sie regelten den Aufbau der Wehrmacht","Sie beendeten den Versailler Vertrag","Sie verboten die SA"], e:"Reichsbürgergesetz und Blutschutzgesetz nahmen Juden die vollen Bürgerrechte."},
+  {q:"Was geschah in der Nacht vom 9. auf den 10. November 1938?", o:["Die Novemberpogrome: Synagogen brannten, jüdische Geschäfte wurden zerstört","Der Reichstagsbrand","Der Hitler-Putsch in München","Der Beginn des Zweiten Weltkriegs"], e:"Der Reichstagsbrand war im Februar 1933, der Hitler-Putsch im November 1923."},
+  {q:"Was bezeichnet der Begriff „Gleichschaltung“?", o:["Die Ausrichtung von Staat und Gesellschaft auf das NS-Regime","Die Gleichstellung von Frauen und Männern","Die Vereinigung beider deutscher Staaten","Eine Währungsreform"], e:"Parteien, Gewerkschaften, Länder und Medien wurden unter Kontrolle gebracht oder aufgelöst."},
+  {q:"Wann begann der Zweite Weltkrieg in Europa?", o:["1. September 1939 mit dem Überfall auf Polen","22. Juni 1941 mit dem Überfall auf die Sowjetunion","7. Dezember 1941 mit Pearl Harbor","30. Januar 1933"], e:"Großbritannien und Frankreich erklärten Deutschland daraufhin am 3. September den Krieg."},
+  {q:"Worum ging es bei der Wannseekonferenz im Januar 1942?", o:["Um die organisatorische Umsetzung des Völkermords an den europäischen Juden","Um die Kapitulation Deutschlands","Um die Aufteilung Polens","Um die Gründung der UNO"], e:"Vertreter von Partei und Ministerien koordinierten die Deportationen und Morde."},
+  {q:"Was bezeichnet der 20. Juli 1944?", o:["Das gescheiterte Attentat auf Hitler durch Widerstandskreise um Stauffenberg","Die Landung der Alliierten in der Normandie","Den Beginn der Berlin-Blockade","Die Kapitulation der Wehrmacht"], e:"Die Landung in der Normandie war am 6. Juni 1944."},
+  {q:"Wann endete der Zweite Weltkrieg in Europa?", o:["Am 8. Mai 1945 mit der bedingungslosen Kapitulation","Am 2. September 1945","Am 30. April 1945","Am 1. September 1939"], e:"Der 8. Mai 1945 gilt in Deutschland als Kriegsende in Europa. Der Krieg in Asien endete im September 1945."}
+ ]},
+ {id:"tei", name:"Teilung und Wiedervereinigung", desc:"1945 bis 1990", q:[
+  {q:"In wie viele Besatzungszonen wurde Deutschland nach 1945 aufgeteilt?", o:["Vier (USA, Großbritannien, Frankreich, Sowjetunion)","Zwei","Drei","Fünf"], e:"Auch Berlin wurde in vier Sektoren geteilt."},
+  {q:"Was war die Berliner Luftbrücke 1948/49?", o:["Die Versorgung West-Berlins aus der Luft während der sowjetischen Blockade","Ein Luftangriff auf Berlin","Eine Fluchtwelle aus der DDR","Ein Abkommen zur Luftfahrt"], e:"Die Westmächte versorgten die Stadt rund ein Jahr lang per Flugzeug."},
+  {q:"Wann wurden die Bundesrepublik Deutschland und die DDR gegründet?", o:["BRD im Mai 1949, DDR im Oktober 1949","Beide 1945","BRD 1955, DDR 1961","BRD 1949, DDR 1955"], e:"Das Grundgesetz trat am 23. Mai 1949 in Kraft, die DDR wurde am 7. Oktober 1949 gegründet."},
+  {q:"Was versteht man unter „sozialer Marktwirtschaft“?", o:["Freien Wettbewerb, ergänzt durch soziale Absicherung","Zentrale Planwirtschaft","Staatlich festgelegte Preise für alles","Eine reine Selbstversorgung"], e:"Das Konzept ist eng mit Ludwig Erhard und dem „Wirtschaftswunder“ der Bundesrepublik verbunden."},
+  {q:"Wann wurde die Berliner Mauer gebaut?", o:["13. August 1961","9. November 1989","17. Juni 1953","13. August 1971"], e:"Die DDR riegelte West-Berlin ab, um die Abwanderung in den Westen zu stoppen."},
+  {q:"Was geschah am 17. Juni 1953 in der DDR?", o:["Ein Volksaufstand, der von sowjetischen Panzern niedergeschlagen wurde","Der Mauerfall","Die erste freie Wahl","Die Gründung der SED"], e:"Ausgangspunkt waren Proteste gegen höhere Arbeitsnormen."},
+  {q:"Welche Bedeutung hatten die Montagsdemonstrationen 1989?", o:["Friedlicher Protest, der zum Ende der SED-Herrschaft beitrug","Militärparaden der DDR","Forderungen nach dem Beitritt zum Warschauer Pakt","Sie fanden nur in West-Berlin statt"], e:"Besonders in Leipzig gingen Zehntausende auf die Straße. Am 9. November 1989 fiel die Mauer."},
+  {q:"Wann trat die DDR der Bundesrepublik bei?", o:["3. Oktober 1990","9. November 1989","18. März 1990","1. Juli 1990"], e:"Am 18. März 1990 war die erste freie Volkskammerwahl, am 1. Juli 1990 kam die Währungsunion, am 3. Oktober die Einheit."},
+  {q:"Wofür steht der „Zwei-plus-Vier-Vertrag“ von 1990?", o:["Er regelte die äußeren Aspekte der Einheit und gab Deutschland die volle Souveränität","Er gründete die NATO","Er teilte Berlin in vier Sektoren","Er beendete den Ersten Weltkrieg"], e:"Beteiligt waren die beiden deutschen Staaten und die vier Siegermächte des Zweiten Weltkriegs."}
+ ]}
+]},
+{id:"p", name:"Physik", short:"Physik", color:"var(--c-p)", desc:"Mechanik, Elektrizität, Wellen und Quanten", topics:[
+ {id:"mec", name:"Mechanik", desc:"Kraft, Bewegung, Energie", q:[
+  {q:"Welche Einheit hat die Kraft?", o:["Newton (N)","Joule (J)","Watt (W)","Pascal (Pa)"], e:"1 N = 1 kg·m/s². Joule ist die Einheit der Energie, Watt die der Leistung, Pascal die des Drucks."},
+  {q:"Ein Körper mit m = 2 kg wird mit a = 3 m/s² beschleunigt. Welche Kraft wirkt?", o:["6 N","1,5 N","5 N","0,67 N"], e:"Zweites Newtonsches Gesetz: F = m·a = 2 kg · 3 m/s² = 6 N."},
+  {q:"Was besagt das Trägheitsprinzip (erstes Newtonsches Gesetz)?", o:["Ohne äußere Kraft bleibt ein Körper in Ruhe oder in gleichförmiger Bewegung","Kraft ist Masse mal Beschleunigung","Jede Kraft hat eine gleich große Gegenkraft","Die Gesamtenergie bleibt konstant"], e:"Die anderen Aussagen sind das zweite und dritte Newtonsche Gesetz sowie der Energieerhaltungssatz."},
+  {q:"Ein Auto fährt 90 km/h. Wie viele Meter legt es pro Sekunde zurück?", o:["25 m/s","90 m/s","15 m/s","324 m/s"], e:"Umrechnung: km/h geteilt durch 3,6. 90 : 3,6 = 25 m/s."},
+  {q:"Ein Stein fällt 2 s lang aus der Ruhe (g ≈ 10 m/s², ohne Luftwiderstand). Wie weit fällt er?", o:["20 m","10 m","40 m","5 m"], e:"s = ½·g·t² = ½ · 10 · 2² = 20 m."},
+  {q:"Welche Formel beschreibt die kinetische Energie?", o:["E = ½·m·v²","E = m·g·h","E = m·v","E = ½·m·a²"], e:"E = m·g·h ist die Höhenenergie (potenzielle Energie im Schwerefeld)."},
+  {q:"Eine Masse von 5 kg wird 3 m hoch gehoben (g = 10 m/s²). Wie groß ist die Hubarbeit?", o:["150 J","15 J","50 J","1,5 J"], e:"W = m·g·h = 5 · 10 · 3 = 150 J."},
+  {q:"Was gilt beim freien Fall ohne Luftwiderstand?", o:["Alle Körper fallen gleich schnell","Schwere Körper fallen schneller","Leichte Körper fallen schneller","Die Geschwindigkeit bleibt konstant"], e:"Die Fallbeschleunigung ist unabhängig von der Masse. Die Geschwindigkeit nimmt gleichmäßig zu."},
+  {q:"Was besagt der Energieerhaltungssatz?", o:["In einem abgeschlossenen System bleibt die Gesamtenergie konstant","Energie kann aus dem Nichts entstehen","Bewegungsenergie geht beim Bremsen spurlos verloren","Wärme ist keine Energie"], e:"Beim Bremsen wird Bewegungsenergie in Wärme umgewandelt, sie geht nicht verloren."}
+ ]},
+ {id:"ele", name:"Elektrizität und Magnetismus", desc:"Stromkreis, Leistung, Felder, Induktion", q:[
+  {q:"Wie lautet das Ohmsche Gesetz?", o:["U = R · I","U = I / R","R = U · I","I = U · R"], e:"Spannung gleich Widerstand mal Stromstärke."},
+  {q:"An einem Widerstand von 20 Ω liegen 10 V an. Welche Stromstärke fließt?", o:["0,5 A","200 A","2 A","30 A"], e:"I = U / R = 10 V / 20 Ω = 0,5 A."},
+  {q:"Zwei Widerstände mit je 10 Ω werden in Reihe geschaltet. Wie groß ist der Gesamtwiderstand?", o:["20 Ω","5 Ω","10 Ω","100 Ω"], e:"In Reihe addieren sich die Widerstände: 10 Ω + 10 Ω = 20 Ω."},
+  {q:"Zwei Widerstände mit je 10 Ω werden parallel geschaltet. Wie groß ist der Gesamtwiderstand?", o:["5 Ω","20 Ω","10 Ω","0,5 Ω"], e:"Parallel: 1/R = 1/10 + 1/10 = 2/10, also R = 5 Ω."},
+  {q:"Wie berechnest du die elektrische Leistung?", o:["P = U · I","P = U / I","P = R / I","P = I / U"], e:"Leistung gleich Spannung mal Stromstärke. Mit dem Ohmschen Gesetz auch P = I²·R."},
+  {q:"Eine Lampe mit 60 W leuchtet 2 Stunden. Wie viel Energie verbraucht sie?", o:["0,12 kWh","120 kWh","1,2 kWh","30 Wh"], e:"60 W · 2 h = 120 Wh = 0,12 kWh."},
+  {q:"Welche Richtung hat die Lorentzkraft auf eine bewegte Ladung im Magnetfeld?", o:["Senkrecht zur Bewegungsrichtung und senkrecht zum Magnetfeld","In Richtung der Geschwindigkeit","Entgegen der Geschwindigkeit","In Richtung des elektrischen Feldes"], e:"Die Lorentzkraft steht senkrecht auf v und B. Deshalb ändert sie die Richtung, nicht den Betrag der Geschwindigkeit."},
+  {q:"Was beschreibt das Induktionsgesetz?", o:["Eine Änderung des magnetischen Flusses induziert eine Spannung","Strom erzeugt immer Wärme","Gleiche Ladungen stoßen sich ab","Spannung ist Widerstand mal Stromstärke"], e:"Das ist das Prinzip von Generator und Transformator."},
+  {q:"Zwei Punktladungen stoßen sich ab. Was passiert mit der Kraft, wenn der Abstand verdoppelt wird?", o:["Sie sinkt auf ein Viertel","Sie halbiert sich","Sie verdoppelt sich","Sie bleibt gleich"], e:"Coulombsches Gesetz: F ist proportional zu 1/r². Doppelter Abstand ergibt ein Viertel der Kraft."}
+ ]},
+ {id:"wel", name:"Wellen und Quantenphysik", desc:"Wellen, Photonen, Radioaktivität", q:[
+  {q:"Wie hängen Wellenlänge, Frequenz und Ausbreitungsgeschwindigkeit zusammen?", o:["c = λ · f","c = λ / f","c = f / λ","c = λ + f"], e:"Geschwindigkeit gleich Wellenlänge mal Frequenz."},
+  {q:"Eine Welle hat die Frequenz 50 Hz und die Wellenlänge 6 m. Wie groß ist ihre Ausbreitungsgeschwindigkeit?", o:["300 m/s","8,3 m/s","56 m/s","0,12 m/s"], e:"c = λ·f = 6 m · 50 Hz = 300 m/s."},
+  {q:"Was kennzeichnet Interferenz?", o:["Überlagerung von Wellen, die sich verstärken oder auslöschen","Reflexion an einer Wand","Brechung beim Eintritt in Glas","Ablenkung durch ein Magnetfeld"], e:"Je nach Gangunterschied entsteht konstruktive oder destruktive Interferenz."},
+  {q:"Welche Aussage über Licht im Vakuum stimmt?", o:["Die Lichtgeschwindigkeit beträgt etwa 3·10⁸ m/s","Licht braucht ein Trägermedium wie Luft","Rotes Licht ist im Vakuum schneller als blaues","Licht ist eine Längswelle"], e:"Licht breitet sich im Vakuum für alle Farben gleich schnell aus und ist eine Transversalwelle."},
+  {q:"Was ist der äußere Photoeffekt?", o:["Licht löst Elektronen aus einer Metalloberfläche","Licht wird an Metall reflektiert","Metalle leuchten bei Erwärmung","Elektronen springen auf eine höhere Bahn"], e:"Der Effekt tritt nur oberhalb einer Grenzfrequenz auf. Einstein erklärte ihn mit Photonen."},
+  {q:"Wovon hängt die Energie eines Photons ab?", o:["Von der Frequenz: E = h · f","Von der Intensität des Lichts","Von der Masse des Photons","Vom Material der Lampe"], e:"Eine höhere Intensität bedeutet mehr Photonen, nicht mehr Energie pro Photon."},
+  {q:"Was drückt der Welle-Teilchen-Dualismus aus?", o:["Licht und Elektronen zeigen je nach Experiment Wellen- und Teilcheneigenschaften","Wellen sind immer Teilchen","Teilchen haben keine Energie","Licht ist nur ein Teilchenstrom"], e:"Interferenz zeigt Welleneigenschaften, der Photoeffekt Teilcheneigenschaften des Lichts."},
+  {q:"Wie ändert sich die Aktivität einer radioaktiven Probe mit der Zeit?", o:["Sie nimmt exponentiell ab und halbiert sich nach jeder Halbwertszeit","Sie bleibt konstant","Sie steigt linear","Sie nimmt linear bis null ab"], e:"Das Zerfallsgesetz ist eine Exponentialfunktion."},
+  {q:"Eine Probe hat die Halbwertszeit 5 Tage. Wie viel ist nach 10 Tagen noch vorhanden?", o:["Ein Viertel","Die Hälfte","Ein Achtel","Nichts mehr"], e:"10 Tage sind zwei Halbwertszeiten: 1/2 · 1/2 = 1/4."}
+ ]}
+]}
+];
+
+var ALL = [];
+DATA.forEach(function(s){ s.topics.forEach(function(t){ t.q.forEach(function(q,i){ q.id=s.id+"-"+t.id+"-"+i; q.s=s.id; q.t=t.id; ALL.push(q); }); }); });
+function subj(id){ return DATA.filter(function(s){return s.id===id;})[0]; }
+function topic(s,t){ return subj(s).topics.filter(function(x){return x.id===t;})[0]; }
+
+/* ---------- Zustand ---------- */
+var KEY = "abiweg-v1";
+var S = {a:{}, w:{}, r:{}, rn:0, rday:"", v:{}, k:[], cv:[], day:"", n:0, streak:0, last:"", exam:"", hours:6, premium:false};
+var BETA=true; // true: Testversion, alles freigeschaltet, keine Bezahl-Oberfläche
+function load(){ try{ var r=localStorage.getItem(KEY); if(r){ S=Object.assign(S,JSON.parse(r)); } }catch(e){} if(BETA) S.premium=true; }
+function save(){ try{ var c=Object.assign({},S); if(BETA) c.premium=false; localStorage.setItem(KEY,JSON.stringify(c)); }catch(e){} }
+function pad(n){ return String(n).padStart(2,"0"); }
+function ds(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function today(){ return ds(new Date()); }
+function yesterday(){ var d=new Date(); d.setDate(d.getDate()-1); return ds(d); }
+load();
+if(S.day!==today()){ S.day=today(); S.n=0; save(); }
+if(S.rday!==today()){ S.rday=today(); S.rn=0; save(); }
+
+var LESS={"m-bru": [{"h": "Was ist ein Bruch?", "p": ["Ein Bruch besteht aus Zähler (oben) und Nenner (unten). Der Nenner sagt, in wie viele gleiche Teile das Ganze geteilt ist. Der Zähler sagt, wie viele dieser Teile du nimmst.", "Eine gemischte Zahl wie 1 3/4 wandelst du so um: ganze Zahl mal Nenner plus Zähler, über dem Nenner."], "ex": ["Beispiel", ["1 3/4 = (1 · 4 + 3) / 4 = 7/4", "3/4 bedeutet: 3 von 4 gleich großen Teilen"]]}, {"h": "Kürzen und Erweitern", "p": ["Kürzen: Zähler und Nenner durch dieselbe Zahl teilen. Am schnellsten geht es mit dem größten gemeinsamen Teiler (ggT).", "Erweitern: Zähler und Nenner mit derselben Zahl multiplizieren. Der Wert bleibt dabei gleich."], "ex": ["Beispiel", ["18/24: Der ggT von 18 und 24 ist 6.", "18/24 = (18 : 6) / (24 : 6) = 3/4", "Erweitern: 2/3 mit 4 ergibt 8/12"]]}, {"h": "Addieren und Subtrahieren", "p": ["Brüche musst du zuerst gleichnamig machen, also auf einen gemeinsamen Nenner (Hauptnenner) bringen. Dann rechnest du nur mit den Zählern. Der Nenner bleibt."], "ex": ["Beispiele", ["1/2 + 1/3: Hauptnenner 6", "= 3/6 + 2/6 = 5/6", "3/4 − 1/6: Hauptnenner 12", "= 9/12 − 2/12 = 7/12"]]}, {"h": "Multiplizieren und Dividieren", "p": ["Multiplizieren: Zähler mal Zähler, Nenner mal Nenner. Kürze am besten vorher.", "Dividieren: Du multiplizierst mit dem Kehrwert des zweiten Bruchs."], "ex": ["Beispiele", ["2/3 · 3/5 = 6/15 = 2/5", "3/4 : 3/8 = 3/4 · 8/3 = 24/12 = 2"]]}], "m-dez": [{"h": "Dezimalzahlen und Brüche", "p": ["Nach dem Komma stehen Zehntel, Hundertstel, Tausendstel. Einen Bruch wandelst du um, indem du Zähler durch Nenner teilst. Umgekehrt schreibst du die Dezimalzahl als Bruch mit 10, 100, 1000 im Nenner und kürzt."], "ex": ["Beispiele", ["3/4 = 3 : 4 = 0,75", "0,25 = 25/100 = 1/4"]]}, {"h": "Rechnen mit Dezimalzahlen", "p": ["Addieren und Subtrahieren: Kommas untereinander schreiben.", "Multiplizieren: ohne Komma rechnen, dann so viele Nachkommastellen setzen wie beide Faktoren zusammen haben.", "Dividieren: Komma bei beiden Zahlen gleich weit nach rechts schieben, bis der Teiler eine ganze Zahl ist."], "ex": ["Beispiele", ["3,4 + 0,25 = 3,65", "1,2 · 0,3: 12 · 3 = 36, zwei Nachkommastellen, also 0,36", "4,5 : 0,9 = 45 : 9 = 5"]]}, {"h": "Prozentrechnung", "p": ["Es gibt drei Größen: Grundwert (das Ganze), Prozentsatz und Prozentwert (der Teil). Prozentwert = Grundwert · Prozentsatz : 100. Stelle die Formel um, je nachdem, was gesucht ist.", "Bei Änderungen in Prozent beziehst du dich immer auf den alten Wert."], "ex": ["Beispiele", ["15 % von 80: 80 · 15 : 100 = 12", "Wie viel Prozent sind 12 von 80? 12 : 80 · 100 = 15 %", "12 sind 15 %. Grundwert: 12 : 15 · 100 = 80", "Preis von 50 € auf 60 €: Anstieg 10 €, 10 : 50 = 20 %"]]}], "m-for": [{"h": "Gleichungen lösen", "p": ["Du darfst auf beiden Seiten dasselbe tun (Äquivalenzumformung). Ziel: x allein auf einer Seite. Erst Zahlen ohne x auf die andere Seite bringen, dann durch die Zahl vor dem x teilen. Mach am Ende die Probe."], "ex": ["Beispiele", ["3x + 5 = 20 | −5", "3x = 15 | : 3", "x = 5", "5x − 4 = 2x + 8 | −2x | +4", "3x = 12, also x = 4"]]}, {"h": "Binomische Formeln", "p": ["(a + b)² = a² + 2ab + b²", "(a − b)² = a² − 2ab + b²", "(a + b)(a − b) = a² − b²", "Typischer Fehler: (a + b)² ist nicht a² + b². Das Doppelprodukt 2ab fehlt dann."], "ex": ["Beispiele", ["(x + 3)² = x² + 6x + 9", "(x − 5)(x + 5) = x² − 25"]]}, {"h": "Flächen und Pythagoras", "p": ["Im rechtwinkligen Dreieck gilt a² + b² = c², dabei ist c die längste Seite (Hypotenuse).", "Kreis: Fläche A = π · r², Umfang U = 2 · π · r."], "ex": ["Beispiele", ["Katheten 6 und 8: c² = 36 + 64 = 100, also c = 10", "Kreis mit r = 3: A = π · 9 ≈ 28,3 und U = 2π · 3 ≈ 18,8"]]}], "m-ana": [{"h": "Was ist die Ableitung?", "p": ["Die Ableitung f′(x) gibt die Steigung des Graphen an der Stelle x an, also die Steigung der Tangente. Sie beschreibt die momentane Änderungsrate."]}, {"h": "Ableitungsregeln", "p": ["Potenzregel: (xⁿ)′ = n · xⁿ⁻¹. Faktorregel: Ein Faktor bleibt stehen. Summenregel: Du leitest Glied für Glied ab. Eine Konstante wird zu 0."], "ex": ["Beispiele", ["f(x) = x³ ergibt f′(x) = 3x²", "f(x) = 4x³ − 2x² + 5x − 7", "f′(x) = 12x² − 4x + 5"]]}, {"h": "Extrem- und Wendepunkte, Tangente", "p": ["Extremstelle: f′(x) = 0. Mit der zweiten Ableitung entscheidest du: f″ größer 0 ergibt einen Tiefpunkt, f″ kleiner 0 einen Hochpunkt.", "Wendestelle: f″(x) = 0 mit Vorzeichenwechsel.", "Tangente an der Stelle x₀: y = f′(x₀) · (x − x₀) + f(x₀)."], "ex": ["Beispiel f(x) = x³ − 3x", ["f′(x) = 3x² − 3 = 0, also x = 1 oder x = −1", "f″(x) = 6x. f″(1) = 6 > 0: Tiefpunkt bei (1 | −2)", "f″(−1) = −6 < 0: Hochpunkt bei (−1 | 2)", "Tangente von f(x) = x² bei x = 2: f′(2) = 4, f(2) = 4, also y = 4x − 4"]]}], "m-sto": [{"h": "Wahrscheinlichkeit und Gegenereignis", "p": ["Bei gleich wahrscheinlichen Ergebnissen gilt: P = günstige Ergebnisse : mögliche Ergebnisse. Bei „mindestens einmal“ rechnest du oft über das Gegenereignis: P(A) = 1 − P(nicht A)."], "ex": ["Beispiele", ["Würfel, gerade Zahl: 3 von 6, also P = 1/2", "Mindestens eine 6 bei zwei Würfen: 1 − (5/6)² = 11/36"]]}, {"h": "Mehrstufige Zufallsexperimente", "p": ["Im Baumdiagramm multiplizierst du die Wahrscheinlichkeiten entlang eines Pfades (Produktregel). Führen mehrere Pfade zum Ereignis, addierst du ihre Wahrscheinlichkeiten (Summenregel)."], "ex": ["Urne mit 3 roten und 2 blauen Kugeln, zweimal ziehen, beide rot", ["Mit Zurücklegen: 3/5 · 3/5 = 9/25", "Ohne Zurücklegen: 3/5 · 2/4 = 6/20 = 3/10"]]}, {"h": "Bedingte Wahrscheinlichkeit und Unabhängigkeit", "p": ["Bedingt: P(A|B) = P(A∩B) : P(B). Das ist die Wahrscheinlichkeit von A, wenn B schon eingetreten ist.", "Unabhängig sind A und B, wenn P(A∩B) = P(A) · P(B) gilt."], "ex": ["Beispiel", ["P(B) = 0,4 und P(A∩B) = 0,1", "P(A|B) = 0,1 : 0,4 = 0,25"]]}, {"h": "Binomialverteilung", "p": ["Sie passt, wenn ein Versuch n-mal unabhängig mit derselben Trefferwahrscheinlichkeit p wiederholt wird. Erwartungswert: E(X) = n · p."], "ex": ["Beispiel", ["10 Münzwürfe, p = 0,5: E(X) = 10 · 0,5 = 5 Mal Kopf zu erwarten"]]}], "m-lin": [{"h": "Gerade und Nullstelle", "p": ["Eine Gerade hat die Form y = mx + t. m ist die Steigung, t der y-Achsenabschnitt. Aus zwei Punkten berechnest du m = (y₂ − y₁) : (x₂ − x₁), dann setzt du einen Punkt ein und findest t. Die Nullstelle erhältst du mit y = 0."], "ex": ["Beispiel: Gerade durch (1|3) und (3|7)", ["m = (7 − 3) : (3 − 1) = 2", "3 = 2 · 1 + t, also t = 1, y = 2x + 1", "Nullstelle: 0 = 2x + 1, also x = −1/2"]]}, {"h": "Lineare Gleichungssysteme", "p": ["Additionsverfahren: Du addierst die Gleichungen so, dass eine Variable wegfällt. Einsetzungsverfahren: Du löst eine Gleichung nach einer Variablen auf und setzt sie in die andere ein.", "Entsteht eine falsche Aussage (0 = 4), gibt es keine Lösung. Entsteht eine wahre Aussage (0 = 0), gibt es unendlich viele."], "ex": ["Beispiel: 2x + y = 7 und x − y = 2", ["Addieren: 3x = 9, also x = 3", "Einsetzen in x − y = 2: y = 1"]]}, {"h": "Ungleichungen", "p": ["Du löst sie wie Gleichungen. Teilst oder multiplizierst du mit einer negativen Zahl, dreht sich das Ungleichheitszeichen um."], "ex": ["Beispiel", ["−3x + 6 > 0 | −6", "−3x > −6 | : (−3)", "x < 2"]]}], "m-wur": [{"h": "Potenzgesetze", "p": ["Gleiche Basis, multiplizieren: Exponenten addieren. Dividieren: Exponenten subtrahieren. Potenz einer Potenz: Exponenten multiplizieren. Ein negativer Exponent bedeutet den Kehrwert."], "ex": ["Beispiele", ["2³ · 2⁴ = 2⁷ = 128", "(3²)³ = 3⁶", "2⁻² = 1/4"]]}, {"h": "Wurzeln", "p": ["√(a · b) = √a · √b. Du kannst Wurzeln vereinfachen, indem du eine Quadratzahl herausziehst. Steht eine Wurzel im Nenner, erweiterst du, bis sie verschwindet. Rationale Exponenten sind Wurzeln: a^(1/n) = ⁿ√a."], "ex": ["Beispiele", ["√18 = √9 · √2 = 3√2", "6/√3 = 6√3 / 3 = 2√3", "27^(1/3) = 3", "16^(3/4) = (⁴√16)³ = 2³ = 8"]]}], "m-qua": [{"h": "Parabel und Scheitelpunkt", "p": ["Normalform: y = ax² + bx + c. Scheitelpunktform: y = a(x − d)² + e mit dem Scheitel (d|e). Mit der quadratischen Ergänzung kommst du von der Normalform zur Scheitelpunktform. a > 0 öffnet die Parabel nach oben, a < 0 nach unten."], "ex": ["Beispiel: y = x² − 4x + 1", ["Ergänzen: (x − 2)² − 4 + 1", "y = (x − 2)² − 3, Scheitel (2 | −3)"]]}, {"h": "Quadratische Gleichungen lösen", "p": ["Mitternachtsformel: x = (−b ± √(b² − 4ac)) : (2a). Die Diskriminante D = b² − 4ac zeigt die Anzahl der Lösungen: D > 0 zwei, D = 0 eine, D < 0 keine.", "Einfache Fälle gehen schneller: x² = 9 oder Ausklammern."], "ex": ["Beispiele", ["x² − 4x − 5 = 0: D = 16 + 20 = 36", "x = (4 ± 6) : 2, also x = 5 oder x = −1", "x² − 4x = 0 ergibt x(x − 4) = 0, also x = 0 oder x = 4"]]}, {"h": "Extremwertprobleme", "p": ["Bei Aufgaben wie „größtes Produkt“ stellst du eine quadratische Funktion auf. Der Scheitelpunkt liefert das Maximum oder Minimum."], "ex": ["Beispiel: zwei Zahlen mit Summe 10, größtes Produkt", ["Produkt: x · (10 − x) = −x² + 10x", "Scheitel bei x = 5, Produkt 25"]]}], "m-tri": [{"h": "Sinus, Kosinus, Tangens", "p": ["Im rechtwinkligen Dreieck gilt: sin α = Gegenkathete : Hypotenuse, cos α = Ankathete : Hypotenuse, tan α = Gegenkathete : Ankathete. Mit der Umkehrfunktion (sin⁻¹, cos⁻¹, tan⁻¹ am Taschenrechner) findest du Winkel."], "ex": ["Beispiele", ["Leiter 4 m lang, 60° zum Boden: Höhe = 4 · sin 60° ≈ 3,46 m", "Abstand zur Wand = 4 · cos 60° = 2 m", "Katheten 3 und 4: tan α = 3/4, α ≈ 36,9°"]]}, {"h": "Bogenmaß und Standardwerte", "p": ["180° entsprechen π, der Vollkreis 360° entspricht 2π. Bogenmaß = Grad · π : 180.", "Standardwerte von sin: 0° ist 0, 30° ist 1/2, 45° ist √2/2, 60° ist √3/2, 90° ist 1."], "ex": ["Beispiel", ["60° = 60 · π : 180 = π/3", "90° = π/2"]]}, {"h": "Graphen von Sinus und Kosinus", "p": ["Bei y = a · sin(b · x) ist |a| die Amplitude und 2π : b die Periode. Sinus und Kosinus liegen zwischen −1 und 1."], "ex": ["Beispiel: y = 2 · sin(3x)", ["Amplitude 2", "Periode 2π/3"]]}], "m-exp": [{"h": "Exponentielles Wachstum", "p": ["Bei f(x) = a · bˣ wird pro Schritt mit dem Faktor b multipliziert. b größer 1 bedeutet Wachstum, b zwischen 0 und 1 bedeutet Zerfall. Bei p % Wachstum ist b = 1 + p/100."], "ex": ["Beispiel: 200 Stück, +10 % pro Jahr", ["N(t) = 200 · 1,1ᵗ", "Nach 3 Jahren: 200 · 1,331 = 266,2"]]}, {"h": "Logarithmus", "p": ["logₐ(x) ist die Zahl, mit der du a potenzieren musst, um x zu erhalten. Damit löst du Exponentialgleichungen: Aus aˣ = c folgt x = logₐ(c). Am Taschenrechner: logₐ(c) = ln(c) : ln(a)."], "ex": ["Beispiele", ["log₂ 32 = 5, denn 2⁵ = 32", "3ˣ = 81 ergibt x = 4", "5ˣ = 20 ergibt x = ln 20 : ln 5 ≈ 1,86"]]}, {"h": "Halbwertszeit", "p": ["Nach jeder Halbwertszeit ist nur noch die Hälfte übrig. Zähle, wie viele Halbwertszeiten vergangen sind, und halbiere entsprechend oft."], "ex": ["Beispiel: 80 g, Halbwertszeit 5 Tage", ["Nach 15 Tagen sind 3 Halbwertszeiten vergangen", "80 : 2 : 2 : 2 = 10 g"]]}], "m-vek": [{"h": "Vektoren und Längen", "p": ["Der Vektor von A nach B ist AB = B − A (Spitze minus Fuß). Seine Länge ist |v| = √(v₁² + v₂² + v₃²)."], "ex": ["Beispiel: A(1|2|3) und B(4|6|8)", ["AB = (3|4|5)", "Länge: √(9 + 16 + 25) = √50 = 5√2 ≈ 7,07"]]}, {"h": "Skalarprodukt", "p": ["a · b = a₁b₁ + a₂b₂ + a₃b₃. Ist das Skalarprodukt 0, stehen die Vektoren senkrecht aufeinander (orthogonal)."], "ex": ["Beispiele", ["(1|2|3) · (4|5|6) = 4 + 10 + 18 = 32", "(2|1|0) · (−1|2|5) = −2 + 2 + 0 = 0, also orthogonal"]]}, {"h": "Geraden im Raum", "p": ["Eine Gerade hat die Form g: x = A + t · v mit Stützvektor A und Richtungsvektor v. Ob ein Punkt auf der Geraden liegt, prüfst du, indem du ein t suchst, das alle drei Koordinaten erfüllt."], "ex": ["Beispiel: A(1|0|2), v = (2|1|−1)", ["Für t = 2 ergibt sich der Punkt (5|2|0)", "Liegt P(3|1|1) auf g? t = 1 liefert (3|1|1), also ja"]]}]};
+Object.assign(LESS,{"d-wor": [{"h": "Veränderliche und unveränderliche Wortarten", "p": ["Veränderlich sind Nomen, Artikel, Pronomen, Adjektive und Verben. Verben konjugiert man (ich lache, du lachst). Nomen, Artikel, Pronomen und Adjektive werden dekliniert (der Hund, des Hundes).", "Unveränderlich sind Adverbien, Präpositionen, Konjunktionen und Interjektionen."], "ex": ["Beispiele", ["Nomen: Haus, Freiheit. Artikel: der, ein. Pronomen: sie, mein", "Adjektiv: schnell. Verb: laufen", "Adverb: gestern, dort. Präposition: auf, mit", "Konjunktion: weil, und. Interjektion: ach"]]}, {"h": "So erkennst du die Wortart", "p": ["Nomen: Der Artikeltest hilft (das Laufen, die Schönheit). Nomen schreibt man groß.", "Adjektive kannst du steigern: schnell, schneller, am schnellsten.", "Pronomen ersetzen oder begleiten ein Nomen. Das Wort „sie“ in „Sie liest ein Buch“ ist ein Personalpronomen.", "Konjunktionen verbinden Sätze oder Satzteile, zum Beispiel „weil“ und „obwohl“."]}], "d-ana": [{"h": "Aufbau einer Textanalyse", "p": ["Einleitung: Autor, Titel, Textsorte, Erscheinungsjahr und Thema in ein bis zwei Sätzen.", "Hauptteil: Inhalt und Aufbau knapp, dann Sprache und Form untersuchen. Zum Schluss steht die Deutung.", "Schluss: Fazit, vielleicht ein Ausblick. Schreibe im Präsens."]}, {"h": "Der Analysesatz", "p": ["Jede Aussage hat drei Teile: Behauptung, Beleg und Wirkung. Das Zitat steht in Anführungszeichen mit Zeilenangabe."], "ex": ["Beispiel mit erfundener Textstelle", ["Behauptung: Der Autor stellt die Stadt als bedrückend dar.", "Beleg: „Die Häuser drängten sich wie Mauern um ihn“ (Z. 4).", "Wirkung: Der Vergleich verstärkt das Gefühl der Enge."]]}, {"h": "Gedichte untersuchen", "p": ["Achte auf Strophen und Verse, Reimschema, Metrum, das lyrische Ich und Stilmittel. Nenne immer, was ein Mittel bewirkt, nicht nur seinen Namen."]}], "d-kur": [{"h": "Merkmale der Kurzgeschichte", "p": ["Sie ist kurz und erzählt einen Ausschnitt aus dem Alltag. Der Anfang ist unmittelbar, es gibt kaum Einleitung. Es gibt wenige Figuren, meist normale Menschen. Die Sprache ist schlicht. Ein Wendepunkt verändert die Lage, und das Ende bleibt offen."]}, {"h": "Selbst eine Kurzgeschichte schreiben", "p": ["Beginne mitten in der Handlung. Zeige, statt zu erklären: Beschreibe Handlungen und Gesten, statt Gefühle zu benennen. Setze einen Wendepunkt, und lass das Ende offen."], "ex": ["Beispiel für einen Anfang (erfunden)", ["„Der Bus fuhr ohne sie ab. Mara hielt das Ticket noch in der Hand.“", "Statt „Sie war traurig“: „Sie blieb stehen, bis die Rücklichter verschwunden waren.“"]]}, {"h": "Typische Fehler", "p": ["Zu viele Figuren, ein erklärendes Ende („Und die Moral von der Geschichte …“) und lange Einleitungen schwächen eine Kurzgeschichte."]}], "d-sac": [{"h": "Bericht und Brief", "p": ["Bericht: sachlich, in der Vergangenheit (Präteritum), geordnet nach der Zeit. Er beantwortet die W-Fragen: Wer, Was, Wann, Wo, Wie, Warum.", "Formeller Brief: Absender, Empfänger, Datum, Betreff, Anrede, Text, Grußformel, Unterschrift. Du schreibst in der Sie-Form."], "ex": ["Aufbau eines formellen Briefs", ["Anrede: Sehr geehrte Damen und Herren,", "Gruß: Mit freundlichen Grüßen"]]}, {"h": "Kommentar", "p": ["Du beginnst mit einer These, gibst Argumente und ziehst ein klares Fazit. Anders als der Bericht darf und soll der Kommentar eine Meinung vertreten und begründen."]}, {"h": "Erörterung", "p": ["Einleitung mit Hinführung und Fragestellung. Im Hauptteil gibt es Argumente nach dem Muster These, Begründung, Beispiel. Das stärkste Argument kommt zuletzt. Im Schluss beantwortest du die Frage mit einer klaren Stellungnahme."]}], "d-rec": [{"h": "das oder dass", "p": ["Ersetze „das“ durch „dieses“ oder „welches“. Klappt das, schreibst du „das“. Sonst ist es die Konjunktion „dass“, die einen Nebensatz einleitet."], "ex": ["Beispiele", ["Das Buch, das ich lese, ist spannend. (dieses, welches)", "Ich weiß, dass du kommst. (nicht ersetzbar)"]]}, {"h": "Groß- und Kleinschreibung, ss oder ß", "p": ["Nomen und nominalisierte Wörter schreibt man groß (das Laufen, etwas Neues). Nach langem Vokal oder Doppellaut schreibt man ß (Fuß, heiß), nach kurzem Vokal ss (muss).", "„seit“ nennt einen Zeitpunkt, „seid“ gehört zu „sein“ (ihr seid)."]}, {"h": "Kommas", "p": ["Vor Nebensätzen steht ein Komma, ebenso bei Relativsätzen und in Aufzählungen, aber nicht vor „und“ und „oder“. Bei wörtlicher Rede steht es nach dem Redebegleitsatz."], "ex": ["Beispiele", ["Ich bleibe zu Hause, weil es regnet.", "„Komm her“, sagte er."]]}], "d-sat": [{"h": "Satzglieder und Fälle", "p": ["Satzglieder findest du mit der Umstellprobe: Was sich gemeinsam verschieben lässt, ist ein Satzglied. Subjekt (Wer oder was?), Prädikat (das Verb), Objekte, Adverbiale (Wann? Wo? Wie? Warum?).", "Fälle erfragst du so: Nominativ „Wer oder was?“, Genitiv „Wessen?“, Dativ „Wem?“, Akkusativ „Wen oder was?“."], "ex": ["Beispiel: Die Katze fängt eine Maus.", ["Subjekt: Die Katze (Nominativ)", "Prädikat: fängt", "Akkusativobjekt: eine Maus (Wen oder was fängt sie?)"]]}, {"h": "Satzarten", "p": ["Hauptsatz: Das Verb steht an zweiter Stelle. Nebensatz: Das Verb steht am Ende und der Satz beginnt oft mit einer Konjunktion.", "Satzreihe: Hauptsätze nebeneinander. Satzgefüge: Hauptsatz und Nebensatz."], "ex": ["Beispiel", ["Ich lerne, weil ich das Abitur machen möchte. (Satzgefüge)"]]}], "d-epo": [{"h": "Von 1600 bis 1800", "p": ["Die Epochen lassen sich als Reihe merken: Gedanken ändern sich von Vergänglichkeit über Vernunft zu Gefühl und wieder zu Harmonie."], "ex": ["Überblick", ["Barock (ca. 1600 bis 1720): Vergänglichkeit, Memento mori", "Aufklärung (ca. 1720 bis 1785): Vernunft und Toleranz, Lessing", "Sturm und Drang (ca. 1767 bis 1785): Gefühl und Genie, der junge Goethe und Schiller", "Weimarer Klassik (ca. 1786 bis 1805): Humanität und Harmonie"]]}, {"h": "Von 1800 bis 1925", "p": ["Auf die Klassik folgt die Romantik mit Sehnsucht und Natur. Später rückt die Wirklichkeit in den Vordergrund, und um 1900 beginnt die Moderne."], "ex": ["Überblick", ["Romantik (ca. 1795 bis 1835): Sehnsucht, Natur, Phantasie", "Vormärz (ca. 1830 bis 1848): politische Literatur, Büchner und Heine", "Realismus (ca. 1848 bis 1890): wirklichkeitsnah, Fontane und Storm", "Naturalismus (ca. 1880 bis 1900): soziale Not, Hauptmann", "Expressionismus (ca. 1910 bis 1925): Großstadt, Angst, Krieg"]]}, {"h": "Lernhilfe", "p": ["Zu jeder Epoche solltest du ein Leitmotiv, einen Autor und ein Werk nennen können. Zeitangaben sind Näherungswerte, Epochen überschneiden sich."]}], "d-sti": [{"h": "Wichtige Stilmittel", "p": ["Nenne bei jedem Stilmittel auch die Wirkung."], "ex": ["Bilder", ["Metapher: Bild ohne „wie“ (der Zahn der Zeit)", "Vergleich: mit „wie“ oder „als“", "Personifikation: Dinge handeln wie Menschen"]]}, {"h": "Wiederholung und Wirkung", "p": ["Anapher: gleicher Anfang aufeinanderfolgender Sätze. Alliteration: gleicher Anfangslaut. Antithese: Gegensätze. Hyperbel: Übertreibung. Ironie: Das Gegenteil wird gesagt. Klimax: Steigerung in Stufen. Rhetorische Frage: Frage ohne erwartete Antwort."]}, {"h": "Erzählsituation", "p": ["Ich-Erzähler: Eine Figur erzählt aus ihrer Sicht. Auktorialer Erzähler: Er weiß alles und kommentiert. Personaler Erzähler: Er erzählt nah an einer Figur. Neutraler Erzähler: Er berichtet nur von außen."]}], "d-ess": [{"h": "Essay", "p": ["Ein Essay ist eine persönliche, nachdenkliche Auseinandersetzung mit einem Thema. Der Aufbau ist freier als bei der Erörterung. Du verbindest Argumente, Beispiele und eigene Gedanken. Ein roter Faden hält den Text zusammen."]}, {"h": "Interpretation", "p": ["Einleitung: Autor, Titel, Textsorte, Thema und Deutungshypothese. Hauptteil: Inhalt, Aufbau, Sprache und Form, jeweils mit Beleg und Deutung. Schluss: Fazit. Zeitform: Präsens, Vorzeitiges im Perfekt.", "Zitate stehen in Anführungszeichen mit Stellenangabe, zum Beispiel (Z. 12)."]}, {"h": "Aufklärung und Sturm und Drang", "p": ["Aufklärung: Vernunft, Toleranz, Selbstdenken. Kants Wahlspruch heißt „Sapere aude“: Habe Mut, dich deines eigenen Verstandes zu bedienen.", "Sturm und Drang: Gefühl, Genie und Auflehnung gegen Zwänge."]}], "d-med": [{"h": "Rhetorik", "p": ["Redner überzeugen mit drei Mitteln: Ethos (Glaubwürdigkeit), Pathos (Gefühle) und Logos (Verstand und Argumente). In Analysen fragst du: Welches Mittel wird hier eingesetzt und wie wirkt es?"]}, {"h": "Medien kritisch lesen", "p": ["Prüfe die Quelle und suche eine zweite unabhängige. Achte auf Datum und Absender. Likes sagen nichts über Wahrheit. Clickbait ködert mit reißerischen Überschriften. Eine Filterblase entsteht, wenn Algorithmen vor allem Passendes zu deinen Interessen zeigen.", "Ein Bericht informiert, ein Kommentar wertet."]}, {"h": "Unfaire Argumente", "p": ["Strohmann-Argument: Die Gegenposition wird verzerrt dargestellt, damit sie leichter angreifbar ist. Internetquellen belegst du mit Autor, Titel, URL und Abrufdatum."]}], "d-spr": [{"h": "Indirekte Rede", "p": ["Du gibst Gesagtes mit dem Konjunktiv I wieder. Ist der Konjunktiv I gleich dem Indikativ, nimmst du den Konjunktiv II.", "Das Verb „sein“ hat eine eigene Form: er sei."], "ex": ["Beispiele", ["Er sagt: „Ich habe keine Zeit.“ wird zu Er sagt, er habe keine Zeit.", "Sie sagen: „Wir haben Zeit.“ wird zu Sie sagen, sie hätten Zeit. (Konjunktiv I „haben“ wäre gleich dem Indikativ)"]]}, {"h": "Fälle und Kleinigkeiten", "p": ["Nach „wegen“ steht in der Standardsprache der Genitiv: wegen des Regens.", "„das“ oder „dass“: Teste mit „dieses“ oder „welches“."]}, {"h": "Aufsatz", "p": ["Planen, gliedern, schreiben und überarbeiten. Eine Erörterung braucht Einleitung, Hauptteil mit Argumenten (These, Begründung, Beispiel) und Schluss mit klarer Stellungnahme."]}]});
+Object.assign(LESS,{"e-gra": [{"h": "Die wichtigsten Zeiten", "p": ["Simple present: Gewohnheiten und Fakten. Present progressive: gerade jetzt. Simple past: abgeschlossen in der Vergangenheit. Present perfect: Bezug zur Gegenwart, mit for (Zeitspanne) und since (Zeitpunkt). Past perfect: vorzeitig zu einem Zeitpunkt in der Vergangenheit."], "ex": ["Beispiele", ["She works in Munich. (simple present)", "She is working now. (present progressive)", "She worked there in 2018. (simple past)", "She has lived here since 2020. (present perfect)", "The train had already left when I arrived. (past perfect)"]]}, {"h": "If-Sätze (conditionals)", "p": ["Type I: reale Möglichkeit. Type II: unwahrscheinlich oder erfunden. Type III: nicht mehr änderbar, Vergangenheit."], "ex": ["Beispiele", ["Type I: If it rains, we will stay at home.", "Type II: If I had more time, I would learn Spanish.", "Type III: If she had studied harder, she would have passed."]]}, {"h": "Passiv und indirekte Rede", "p": ["Passiv: Form von be plus Partizip Perfekt. Wer etwas tut, ist unwichtig oder unbekannt.", "Indirekte Rede: Meist eine Zeit zurück (backshift). Aus will wird would, aus am und is wird was."], "ex": ["Beispiele", ["The report was written by the team.", "„I will call you tomorrow,“ she said. wird zu She said that she would call me the next day."]]}], "e-voc": [{"h": "False friends", "p": ["Das sind Wörter, die deutschen ähneln, aber etwas anderes bedeuten."], "ex": ["Wichtige Beispiele", ["actually = tatsächlich (nicht aktuell)", "eventually = schließlich (nicht eventuell)", "sensible = vernünftig (nicht sensibel)", "gift = Geschenk (nicht Gift)", "to become = werden (nicht bekommen)"]]}, {"h": "Linking words", "p": ["Sie verbinden Gedanken und machen Texte flüssig. Du brauchst sie für Kommentare und Analysen."], "ex": ["Nach Funktion", ["Gegensatz: however, but, whereas, nevertheless", "Zugeständnis: although, even though, despite", "Ergänzung: moreover, in addition", "Folge: therefore, as a result", "Schluss: in conclusion, to sum up"]]}, {"h": "Briefe", "p": ["Beginnt der Brief mit Dear Sir or Madam, endet er mit Yours faithfully. Beginnt er mit dem Namen (Dear Mr Smith), endet er mit Yours sincerely."]}], "e-wri": [{"h": "Einen Kommentar schreiben", "p": ["Aufbau: Einleitung mit Thema und These, Hauptteil mit Argumenten für und gegen, jeweils mit Beispielen, dann deine begründete Meinung als Schluss. Nutze Linking words."]}, {"h": "Textanalyse auf Englisch", "p": ["Du schreibst im simple present. Die Einleitung nennt Titel, Autor, Textsorte, Datum und Thema. Jeder Absatz beginnt mit einem Topic sentence, dann folgen Beleg und Wirkung."], "ex": ["Beispiel für einen Analysesatz", ["The author uses a simile to emphasise the character’s fear. It makes the scene more vivid."]]}, {"h": "Stilmittel", "p": ["Simile: Vergleich mit like oder as. Metaphor: Bild ohne like oder as. Personification, alliteration, irony, repetition und rhetorical question brauchst du ebenfalls."], "ex": ["Beispiele", ["Simile: as brave as a lion", "Metaphor: time is a thief"]]}], "g-kai": [{"h": "Das Kaiserreich (1871 bis 1918)", "p": ["Am 18. Januar 1871 wurde das Deutsche Reich in Versailles gegründet, Wilhelm I. wurde Kaiser, Otto von Bismarck Reichskanzler. Der Reichstag wurde allgemein von Männern gewählt, die Macht blieb aber beim Kaiser und beim Kanzler.", "Bismarck führte die Sozialversicherung ein und verbot per Sozialistengesetz die Sozialdemokratie (1878 bis 1890). 1890 wurde er von Wilhelm II. entlassen."]}, {"h": "Der Erste Weltkrieg und das Ende der Monarchie", "p": ["Nach den Schüssen von Sarajevo (28. Juni 1914) begann der Weltkrieg. Der Burgfrieden bedeutete, dass die Parteien im Krieg auf innenpolitischen Streit verzichteten. Im November 1918 führten Aufstände zur Novemberrevolution. Am 9. November 1918 wurde die Republik ausgerufen, der Kaiser dankte ab."]}, {"h": "Weimarer Republik (1919 bis 1933)", "p": ["1919 regelte der Versailler Vertrag Gebietsabtretungen, Reparationen und eine Begrenzung des Heeres, außerdem enthielt er den Kriegsschuldartikel. Die Weimarer Verfassung gab dem Reichspräsidenten große Macht, unter anderem Notverordnungen (Artikel 48). Frauen durften erstmals wählen.", "1923 gab es Hyperinflation, Ruhrbesetzung und den Hitler-Putsch. Von 1924 bis 1929 stabilisierte sich die Lage („Goldene Zwanziger“). Ab 1929 führte die Weltwirtschaftskrise zu Massenarbeitslosigkeit und stärkte die Extremisten."], "ex": ["Merke", ["1871 Reichsgründung", "1914 Kriegsbeginn", "1918 Republik", "1919 Versailles und Verfassung", "1923 Hyperinflation", "1929 Weltwirtschaftskrise", "1933 Hitler Reichskanzler"]]}], "g-ns": [{"h": "Machtübernahme und Gleichschaltung (1933 bis 1934)", "p": ["Am 30. Januar 1933 ernannte Reichspräsident Hindenburg Hitler zum Reichskanzler. Nach dem Reichstagsbrand (27. Februar 1933) wurden Grundrechte eingeschränkt. Das Ermächtigungsgesetz vom 23. März 1933 erlaubte der Regierung, Gesetze ohne den Reichstag zu beschließen.", "Gleichschaltung bedeutet, dass Staat, Parteien und Verbände unter die Kontrolle der NSDAP gebracht wurden. Nach Hindenburgs Tod 1934 vereinigte Hitler die Ämter des Reichspräsidenten und Reichskanzlers."]}, {"h": "Verfolgung und Holocaust", "p": ["Die Nürnberger Gesetze (1935) nahmen jüdischen Menschen die Bürgerrechte. In der Nacht vom 9. auf den 10. November 1938 (Novemberpogrome) wurden Synagogen angezündet und Geschäfte zerstört. Auf der Wannseekonferenz (20. Januar 1942) wurde die Organisation des Massenmords besprochen. Etwa sechs Millionen Juden wurden ermordet."]}, {"h": "Zweiter Weltkrieg und Widerstand", "p": ["Am 1. September 1939 überfiel Deutschland Polen, damit begann der Zweite Weltkrieg. Am 20. Juli 1944 scheiterte das Attentat von Stauffenberg auf Hitler. Am 8. Mai 1945 endete der Krieg in Europa mit der Kapitulation Deutschlands."]}], "g-tei": [{"h": "Besatzung und Teilung (1945 bis 1949)", "p": ["Deutschland wurde in vier Besatzungszonen aufgeteilt (USA, Großbritannien, Frankreich, Sowjetunion), Berlin in vier Sektoren. Der Gegensatz zwischen Ost und West wuchs. Nach der Währungsreform 1948 sperrte die Sowjetunion die Zufahrten nach West-Berlin. Die Westmächte versorgten die Stadt über die Luftbrücke (1948/49).", "Am 23. Mai 1949 wurde die Bundesrepublik gegründet, am 7. Oktober 1949 die DDR."]}, {"h": "Zwei Staaten", "p": ["Die Bundesrepublik setzte unter Adenauer auf Westbindung und unter Erhard auf die soziale Marktwirtschaft. Die DDR war eine Diktatur mit Planwirtschaft unter der SED. Am 17. Juni 1953 schlugen sowjetische Panzer einen Volksaufstand nieder. Am 13. August 1961 wurde die Berliner Mauer gebaut."]}, {"h": "Entspannung und Einheit", "p": ["Die Ostpolitik von Willy Brandt brachte ab 1970 Verträge mit Osteuropa und 1972 den Grundlagenvertrag mit der DDR. 1989 führten Proteste und Montagsdemonstrationen zum Mauerfall am 9. November. Am 3. Oktober 1990 wurde die Einheit vollzogen."]}], "p-mec": [{"h": "Geschwindigkeit und Beschleunigung", "p": ["Geschwindigkeit: v = s : t. Von km/h in m/s rechnest du durch Teilen durch 3,6. Beschleunigung: Änderung der Geschwindigkeit pro Zeit, in m/s²."], "ex": ["Beispiel", ["90 km/h : 3,6 = 25 m/s"]]}, {"h": "Kraft und Newtonsche Gesetze", "p": ["Trägheit: Ohne äußere Kraft bleibt ein Körper in Ruhe oder in gleichförmiger Bewegung. Grundgesetz: F = m · a. Wechselwirkung: Wirkt A auf B mit einer Kraft, wirkt B mit gleich großer Gegenkraft auf A. Die Einheit der Kraft ist das Newton (N)."], "ex": ["Beispiel", ["m = 2 kg, a = 3 m/s²: F = 2 · 3 = 6 N"]]}, {"h": "Energie und freier Fall", "p": ["Kinetische Energie: E = ½ · m · v². Höhenenergie: E = m · g · h. Beim Fall wandelt sich Höhenenergie in Bewegungsenergie um. Freier Fall (g ≈ 10 m/s², ohne Luftwiderstand): s = ½ · g · t² und v = g · t."], "ex": ["Beispiele", ["Stein fällt 2 s: s = ½ · 10 · 4 = 20 m", "Ball, 2 kg, 5 m/s: E = ½ · 2 · 25 = 25 J"]]}], "p-ele": [{"h": "Stromkreis und Ohmsches Gesetz", "p": ["Ohmsches Gesetz: U = R · I. Also I = U : R. Spannung in Volt, Widerstand in Ohm, Stromstärke in Ampere."], "ex": ["Beispiel", ["U = 10 V und R = 20 Ω: I = 10 : 20 = 0,5 A"]]}, {"h": "Reihen- und Parallelschaltung", "p": ["Reihenschaltung: Die Widerstände addieren sich, R = R₁ + R₂. Parallelschaltung: 1/R = 1/R₁ + 1/R₂, der Gesamtwiderstand wird kleiner als jeder Einzelwiderstand."], "ex": ["Beispiel mit zwei Widerständen zu je 10 Ω", ["Reihe: 10 + 10 = 20 Ω", "Parallel: 1/R = 1/10 + 1/10 = 2/10, also R = 5 Ω"]]}, {"h": "Leistung, Energie und Induktion", "p": ["Leistung: P = U · I. Energie: E = P · t.", "Induktion: Ändert sich das Magnetfeld durch eine Spule, entsteht eine Spannung. Das nutzen Generator und Transformator."], "ex": ["Beispiel", ["Lampe 60 W, 2 Stunden: E = 60 W · 2 h = 120 Wh = 0,12 kWh"]]}], "p-wel": [{"h": "Wellen", "p": ["Zusammenhang: c = λ · f (Ausbreitungsgeschwindigkeit gleich Wellenlänge mal Frequenz). Interferenz bedeutet, dass sich Wellen überlagern und sich verstärken oder auslöschen können."], "ex": ["Beispiel", ["f = 50 Hz und λ = 6 m: c = 50 · 6 = 300 m/s"]]}, {"h": "Licht und Photonen", "p": ["Licht breitet sich im Vakuum mit etwa 300 000 km/s aus. Beim äußeren Photoeffekt löst Licht Elektronen aus einer Metalloberfläche. Die Energie eines Photons hängt nur von der Frequenz ab: E = h · f."]}, {"h": "Radioaktivität", "p": ["Es gibt α-, β- und γ-Strahlung. Die Halbwertszeit ist die Zeit, nach der die Hälfte der Kerne zerfallen ist."], "ex": ["Beispiel", ["80 g, 2 Halbwertszeiten: 80 : 2 : 2 = 20 g"]]}]});
+var curL=null;
+var view="home", curSubj=null, bill="y", Q=null;
+
+/* ---------- Hilfsfunktionen ---------- */
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function mastered(q){ return !!(S.a[q.id] && S.a[q.id].ok); }
+function pct(list){ if(!list.length) return 0; return Math.round(100*list.filter(mastered).length/list.length); }
+function smartPick(list,n){
+  var un=[], wr=[], ok=[];
+  list.forEach(function(q){ var a=S.a[q.id]; if(!a) un.push(q); else if(!a.ok) wr.push(q); else ok.push(q); });
+  return shuffle(un).concat(shuffle(wr),shuffle(ok)).slice(0,n||8);
+}
+function wrongList(list){ return list.filter(function(q){ return S.a[q.id] && !S.a[q.id].ok; }); }
+function limitHit(){ return !S.premium && S.n>=FREE_LIMIT; }
+function daysTo(iso){ var t=new Date(iso+"T00:00:00"); var n=new Date(); n.setHours(0,0,0,0); return Math.round((t-n)/86400000); }
+function bar(p){ return '<div class="bar" role="img" aria-label="'+p+' Prozent gelernt"><i style="width:'+p+'%"></i></div>'; }
+
+/* ---------- Ansichten ---------- */
+function vHome(){
+  var left=Math.max(0,FREE_LIMIT-S.n);
+  var h='<section class="card stack"><div class="eyebrow">Heute</div>';
+  if(S.premium){ h+='<div class="big">'+S.n+' <small>Fragen beantwortet</small></div><p class="muted">'+(BETA?'Testversion: Alles ist freigeschaltet.':'Premium (Demo) ist aktiv. Du lernst ohne Tageslimit.')+'</p>'; }
+  else { h+='<div class="big">'+Math.min(S.n,FREE_LIMIT)+'<small> / '+FREE_LIMIT+' Fragen</small></div><div class="bar"><i style="width:'+Math.min(100,100*S.n/FREE_LIMIT)+'%"></i></div><p class="muted">'+(left>0?'Noch '+left+' kostenlose Fragen heute.':'Das Tageslimit ist erreicht. Morgen geht es weiter, oder mit Premium sofort.')+'</p>'; }
+  var nk=nextK(); if(nk) h+='<p class="muted"><b>Nächste Klausur:</b> '+nk.name+' '+(nk.d===0?'heute':nk.d===1?'morgen':'in '+nk.d+' Tagen')+'</p>';
+  h+='<button class="btn" data-a="mix">Weiterlernen</button></section>';
+  h+='<div class="stack"><h2 style="font-size:20px">Werkzeuge</h2><div class="tools">'
+   +tool('data-a="rechen"','Rechentrainer','Endlos neue Aufgaben','var(--c-m)','')
+   +tool('data-a="write"','Schreibwerkstatt','Texte mit Checkliste','var(--c-d)','')
+   +tool('data-a="zettel"','Lernzettel','Regeln und Formeln','var(--c-g)','')
+   +tool('data-a="vok"','Vokabeln','Karteikarten Englisch','var(--c-e)','')
+   +tool('data-a="nav" data-v="plan"','Klausurkalender','Termine im Lernplan','var(--c-p)','')
+   +tool('data-a="exam"','Prüfungssimulation','Mit Zeitlimit','var(--accent)',BETA?'':'Premium')
+   +'</div></div>';
+  
+  h+='<div class="stack"><div class="row"><h2 style="font-size:20px">Deine Fächer</h2><span class="chip warn">Beispielfragen</span></div>';
+  DATA.forEach(function(s){
+    var list=ALL.filter(function(q){return q.s===s.id;}); var p=pct(list);
+    h+='<button class="subj" style="--sc:'+s.color+'" data-a="subject" data-id="'+s.id+'"><div class="row"><h3>'+s.name+'</h3><span class="pct">'+p+' %</span></div>'+bar(p)+'<span class="fine">'+s.desc+' · '+list.length+' Fragen</span></button>';
+  });
+  h+='</div><p class="fine">Die Fragen sind Beispiele zum Testen der App und noch kein vollständiger Lehrplan.</p>';
+  return h;
+}
+function vSubject(){
+  var s=subj(curSubj);
+  var h='<button class="back" data-a="nav" data-v="home">← Alle Fächer</button><h1 style="font-size:28px">'+s.name+'</h1>';
+  h+='<button class="btn" data-a="mix" data-s="'+s.id+'">'+s.short+' mischen</button><div class="stack">';
+  s.topics.forEach(function(t){
+    var p=pct(t.q);
+    h+='<button class="topic" style="--sc:'+s.color+'" data-a="topic" data-s="'+s.id+'" data-t="'+t.id+'"><div class="row"><b>'+t.name+(LESS[s.id+"-"+t.id]?' <span class="chip plain">Lektion</span>':'')+'</b><span class="pct">'+p+' %</span></div>'+bar(p)+'<span class="fine">'+t.desc+' · '+t.q.length+' Fragen</span></button>';
+  });
+  return h+'</div>';
+}
+function vLesson(){
+  var m=curL.split("-"), sj=subj(m[0]), t=topic(m[0],m[1]), c=LESS[curL];
+  var h='<button class="back" data-a="subject" data-id="'+sj.id+'">← '+sj.name+'</button><h1 style="font-size:26px">'+esc(t.name)+'</h1><p class="muted">Erst lesen, dann üben.</p>';
+  c.forEach(function(sec){
+    h+='<section class="card stack"><h3>'+esc(sec.h)+'</h3>';
+    (sec.p||[]).forEach(function(x){ h+='<p>'+esc(x)+'</p>'; });
+    if(sec.ex){ h+='<div class="lx" style="--sc:'+sj.color+'"><b>'+esc(sec.ex[0])+'</b>'+sec.ex[1].map(function(l){ return '<div>'+esc(l)+'</div>'; }).join("")+'</div>'; }
+    h+='</section>';
+  });
+  return h+'<button class="btn" data-a="ltest">Jetzt Fragen dazu üben</button>';
+}
+function vQuiz(){
+  if(!Q) return vHome();
+  if(Q.done) return vResult();
+  if(Q.lock) return vLock();
+  var q=Q.list[Q.i], n=Q.list.length, answered=Q.pick!==null;
+  var h='<button class="back" data-a="leave">← Beenden</button>';
+  h+='<div class="stack"><div class="row"><span class="chip plain">'+Q.label+'</span><span class="fine">Frage '+(Q.i+1)+' von '+n+'</span></div><div class="bar"><i style="width:'+(100*(Q.i+(answered?1:0))/n)+'%"></i></div></div>';
+  h+='<section class="card stack"><p class="q">'+q.q+'</p><div class="opts">';
+  Q.opts.forEach(function(o,k){
+    var cls="opt"; if(answered){ if(o.ok) cls+=" ok"; else if(k===Q.pick) cls+=" bad"; }
+    h+='<button class="'+cls+'" data-a="pick" data-k="'+k+'"'+(answered?' disabled':'')+'>'+o.t+'</button>';
+  });
+  h+='</div></section>';
+  if(answered){
+    var good=Q.opts[Q.pick].ok;
+    h+='<div class="expl '+(good?'good':'bad')+'"><b>'+(good?'Richtig.':'Nicht ganz.')+'</b>'+q.e+'</div>';
+    h+='<button class="btn" data-a="next">'+(Q.i+1<n?'Weiter':'Ergebnis ansehen')+'</button>';
+  }
+  return h;
+}
+function vResult(){
+  var n=Q.list.length, w=Q.wrong.length;
+  var h='<section class="card stack"><div class="eyebrow">Ergebnis</div><div class="big">'+Q.score+'<small> von '+n+' richtig</small></div>';
+  h+='<p class="muted">'+(w===0?'Alles richtig. Schwerere Fragen kommen, sobald wir mehr Inhalte ergänzen.':'Die '+(w===1?'falsch beantwortete Frage kommt':w+' falsch beantworteten Fragen kommen')+' im Lernen bald wieder dran.')+'</p></section>';
+  if(w>0) h+='<button class="btn" data-a="retry">Falsche Fragen wiederholen</button>';
+  h+='<button class="btn '+(w>0?'sec':'')+'" data-a="mix">Nächste Runde</button><button class="btn ghost" data-a="nav" data-v="home">Zur Übersicht</button>';
+  return h;
+}
+function vLock(){
+  return '<section class="card stack"><div class="eyebrow">Tageslimit erreicht</div><h2>Du hast heute '+FREE_LIMIT+' Fragen geschafft.</h2><p class="muted">Deine Antworten sind gespeichert. Morgen stehen wieder '+FREE_LIMIT+' kostenlose Fragen bereit. Mit Premium lernst du ohne Limit.</p><button class="btn" data-a="nav" data-v="premium">Premium ansehen</button><button class="btn ghost" data-a="nav" data-v="home">Zur Übersicht</button></section>';
+}
+function planOut(){
+  var T=ALL.length, M=ALL.filter(mastered).length, R=T-M, mins=Math.round(S.hours*60/5), h='';
+  if(!S.exam){ h+='<p class="muted">Wähle dein Prüfungsdatum, dann rechnet die App dein Tagesziel aus.</p>'; }
+  else {
+    var d=daysTo(S.exam);
+    if(d<=0){ h+='<p class="muted">Das Datum liegt nicht in der Zukunft. Bitte wähle einen späteren Tag.</p>'; }
+    else {
+      var learn=Math.max(1,Math.round(d*5/7)), per=Math.max(1,Math.ceil(R/learn));
+      h+='<div class="tiles"><div class="tile"><div class="big">'+d+'</div><span>Tage bis zur Prüfung</span></div><div class="tile"><div class="big">'+learn+'</div><span>Lerntage (Mo bis Fr)</span></div><div class="tile"><div class="big">'+per+'</div><span>Fragen pro Lerntag</span></div><div class="tile"><div class="big">'+mins+'</div><span>Minuten pro Lerntag</span></div></div>';
+      if(R===0) h+='<p class="muted">Alle Beispielfragen sind gelernt. Das Tagesziel wächst, sobald wir neue Inhalte ergänzen.</p>';
+    }
+  }
+  var soon={}; (S.k||[]).forEach(function(k){ var dd=daysTo(k.d); if(k.s&&dd>=0&&dd<=14&&(soon[k.s]===undefined||dd<soon[k.s])) soon[k.s]=dd; });
+  var order=DATA.slice().sort(function(a,b){ var sa=soon[a.id], sb=soon[b.id]; if(sa!==undefined||sb!==undefined){ if(sa===undefined) return 1; if(sb===undefined) return -1; if(sa!==sb) return sa-sb; } return pct(ALL.filter(function(q){return q.s===a.id;}))-pct(ALL.filter(function(q){return q.s===b.id;})); });
+  var days=["Mo","Di","Mi","Do","Fr"], pick=[order[0],order[1],order[2],order[3],order[4]];
+  h+='<h3 style="font-size:19px;margin-top:6px">Deine Woche</h3><table><tbody>';
+  days.forEach(function(dn,i){ h+='<tr><td>'+dn+'</td><td><span class="dot" style="--sc:'+pick[i].color+'"></span>'+pick[i].name+(i===0?' <span class="fine">('+(soon[pick[0].id]!==undefined?'nächste Klausur '+(soon[pick[0].id]===0?'heute':soon[pick[0].id]===1?'morgen':'in '+soon[pick[0].id]+' Tagen'):'dein schwächstes Fach')+')</span>':'')+'</td></tr>'; });
+  h+='<tr><td>Sa</td><td><span class="dot"></span>Falsche Fragen wiederholen</td></tr><tr><td>So</td><td><span class="dot"></span>Frei</td></tr></tbody></table>';
+  h+='<p class="fine">Der Plan rechnet mit den '+T+' Beispielfragen der App und ordnet die Fächer nach deinem Stand.</p>';
+  return h;
+}
+function vPlan(){
+  return '<h1 style="font-size:28px">Lernplan</h1><section class="card stack"><div><label for="exam">Prüfungsdatum</label><input type="date" id="exam" value="'+S.exam+'" min="'+today()+'"></div><div><label for="hours">Lernzeit pro Woche: <span id="hv">'+S.hours+'</span> Stunden</label><input type="range" id="hours" min="2" max="20" step="1" value="'+S.hours+'"></div></section>'+kHtml()+'<section class="card stack" id="planout">'+planOut()+'</section>';
+}
+function vProgress(){
+  var seen=0, n=0, c=0;
+  ALL.forEach(function(q){ var a=S.a[q.id]; if(a){ seen++; n+=a.n; c+=a.c; } });
+  var h='<h1 style="font-size:28px">Fortschritt</h1><div class="tiles"><div class="tile"><div class="big">'+n+'</div><span>Antworten gegeben</span></div><div class="tile"><div class="big">'+(n?Math.round(100*c/n):0)+' %</div><span>davon richtig</span></div><div class="tile"><div class="big">'+S.streak+'</div><span>Lerntage in Folge</span></div><div class="tile"><div class="big">'+pct(ALL)+' %</div><span>Stoff gelernt</span></div></div>';
+  DATA.forEach(function(s){
+    h+='<section class="card stack" style="--sc:'+s.color+'"><div class="row"><h3>'+s.name+'</h3><span class="pct">'+pct(ALL.filter(function(q){return q.s===s.id;}))+' %</span></div>';
+    s.topics.forEach(function(t){ var p=pct(t.q); h+='<div class="stack" style="gap:4px;--sc:'+s.color+'"><div class="row"><span>'+t.name+'</span><span class="fine">'+p+' %</span></div><div class="bar"><i style="width:'+p+'%;background:'+s.color+'"></i></div></div>'; });
+    h+='</section>';
+  });
+  var w=wrongList(ALL).length;
+  h+='<section class="card stack"><div class="row"><h3>Fehler-Training</h3>'+(BETA?'':'<span class="chip">Premium</span>')+'</div><p class="muted">'+(w?w+' Fragen, die du zuletzt falsch beantwortet hast.':'Noch keine falschen Antworten. Sobald welche anfallen, übst du sie hier gezielt.')+'</p><button class="btn '+(S.premium?'':'sec')+'" data-a="wrong">'+(S.premium?'Fehler trainieren':'Mit Premium freischalten')+'</button></section>';
+  return h;
+}
+function vFeedback(){
+  var h='<h1 style="font-size:28px">Feedback</h1><section class="card stack"><h3>Danke fürs Testen</h3><p>Das ist eine Testversion. Du kannst alles ausprobieren, es ist nichts gesperrt und nichts kostet Geld.</p><p>Mir hilft vor allem, wenn du mir sagst:</p><ul class="ft"><li>Was gefällt dir, was nicht?</li><li>Welches Thema oder Werkzeug fehlt dir?</li><li>Was ist falsch oder unverständlich erklärt?</li><li>Welche Funktionen würdest du bezahlen, und wie viel im Monat?</li></ul><p class="muted">Schick mir deine Antworten direkt, zum Beispiel per Nachricht.</p></section><section class="card stack"><h3>Geplant</h3><ul class="ft"><li>Lernstand auf mehreren Geräten</li><li>Prüfungssimulation und Fehler-Training als Zusatz</li><li>Mehr Fächer und Themen</li></ul><p class="fine">Preise stehen noch nicht fest.</p></section>';
+  return h;
+}
+function vPremium(){
+  if(BETA) return vFeedback();
+  var h='<h1 style="font-size:28px">Premium</h1>';
+  if(S.premium) h+='<div class="expl good"><b>Premium (Demo) ist aktiv.</b>Es wird nichts abgebucht.</div>';
+  h+='<section class="card stack"><h3>Kostenlos</h3><ul class="ft"><li>Alle fünf Fächer</li><li>'+FREE_LIMIT+' Fragen pro Tag</li><li>'+FREE_CALC+' Rechenaufgaben pro Tag</li><li>'+FREE_ZETTEL.length+' Lernzettel</li><li>Alle Vokabel-Sets und '+FREE_OWN+' eigene Karten</li><li>Schreibwerkstatt und Klausurkalender</li><li>Lernplan bis zur Prüfung, Fortschritt und Lerntage</li></ul></section>';
+  h+='<section class="card stack" style="border-color:var(--accent);border-width:2px"><div class="row"><h3>Premium</h3><span class="chip">Empfohlen</span></div><ul class="ft"><li>Fragen und Rechenaufgaben ohne Tageslimit</li><li>Alle '+ZT.length+' Lernzettel</li><li>Unbegrenzt eigene Vokabeln</li><li>Fehler-Training</li><li>Prüfungssimulation mit Zeitlimit</li><li class="no">Mehr Fächer und Bundesländer <span class="chip warn">geplant</span></li></ul>';
+  h+='<div class="plans"><button class="plan" data-a="bill" data-b="m" aria-pressed="'+(bill==='m')+'"><b>4,99 €</b>pro Monat</button><button class="plan" data-a="bill" data-b="y" aria-pressed="'+(bill==='y')+'"><b>29,99 €</b>pro Jahr, rund 2,50 € im Monat</button></div>';
+  h+=S.premium?'<button class="btn ghost" data-a="demoOff">Demo beenden</button>':'<button class="btn" data-a="demoOn">Premium testen (Demo)</button>';
+  h+='<p class="fine">Demo: Es wird nichts abgebucht, und die Preise sind Platzhalter. Die echte Bezahlung bauen wir ein, wenn die App im Store erscheint.</p></section>';
+  return h;
+}
+
+/* ---------- Rendering ---------- */
+function render(){
+  var el=document.getElementById("view"), h;
+  if(view==="home") h=vHome(); else if(view==="subject") h=vSubject(); else if(view==="quiz") h=vQuiz();
+  else if(view==="plan") h=vPlan(); else if(view==="progress") h=vProgress(); else if(view==="lesson") h=vLesson(); else if(view==="rechen") h=vRechen(); else if(view==="zettel") h=vZettel(); else if(view==="zdetail") h=vZDetail(); else if(view==="vok") h=vVok(); else if(view==="exam") h=vExam(); else if(view==="write") h=vWrite(); else if(view==="wtask") h=vWTask(); else h=vPremium();
+  el.innerHTML=h;
+  if(view==="wtask") updateW();
+  if(view==="rechen"&&RC&&!RC.res&&!RC.done&&!RC.lock){ var rin=document.getElementById("rin"); if(rin&&rin.focus) rin.focus(); }
+  var cur=(view==="subject"||view==="quiz"||view==="exam"||view==="write"||view==="wtask"||view==="lesson"||view==="rechen"||view==="zettel"||view==="zdetail"||view==="vok")?"home":view;
+  document.querySelectorAll("[data-nav]").forEach(function(b){ if(b.dataset.nav===cur) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
+  var st=document.getElementById("streak"); st.textContent=S.streak>0?S.streak+(S.streak===1?" Tag":" Tage")+" in Folge":"Starte heute";
+}
+function go(v){ view=v; render(); window.scrollTo(0,0); }
+
+/* ---------- Quiz-Ablauf ---------- */
+function startQuiz(list,label){
+  if(!list.length){ return; }
+  Q={list:list,i:0,score:0,wrong:[],label:label,pick:null,done:false,lock:false,opts:[]};
+  setQuestion(); view="quiz"; render(); window.scrollTo(0,0);
+}
+function setQuestion(){
+  if(limitHit()){ Q.lock=true; return; }
+  Q.lock=false; Q.pick=null;
+  var q=Q.list[Q.i];
+  Q.opts=shuffle(q.o.map(function(t,k){ return {t:t, ok:k===0}; }));
+}
+function answer(k){
+  if(Q.pick!==null) return;
+  var q=Q.list[Q.i], ok=Q.opts[k].ok;
+  Q.pick=k;
+  var r=S.a[q.id]||{n:0,c:0,ok:false}; r.n++; if(ok) r.c++; r.ok=ok; S.a[q.id]=r;
+  S.n++;
+  if(S.last!==today()){ S.streak=(S.last===yesterday())?S.streak+1:1; S.last=today(); }
+  if(ok) Q.score++; else Q.wrong.push(q);
+  save(); render();
+}
+function next(){
+  if(Q.i+1>=Q.list.length){ Q.done=true; render(); window.scrollTo(0,0); return; }
+  Q.i++; setQuestion(); render(); window.scrollTo(0,0);
+}
+
+/* ---------- Prüfungssimulation ---------- */
+var E=null, tick=null, examS="m", examN=15;
+function stopTimer(){ if(tick){ clearInterval(tick); tick=null; } }
+function fmt(sec){ sec=Math.max(0,sec); return pad(Math.floor(sec/60))+":"+pad(sec%60); }
+function vExam(){ if(!E) return vExamSetup(); return E.done?vExamResult():vExamRun(); }
+function vExamSetup(){
+  var h='<button class="back" data-a="nav" data-v="home">← Zurück</button><h1 style="font-size:28px">Prüfungssimulation</h1><section class="card stack"><div class="eyebrow">Fach</div><div class="plans" style="grid-template-columns:1fr">';
+  DATA.forEach(function(s){ h+='<button class="plan" data-a="exS" data-id="'+s.id+'" aria-pressed="'+(examS===s.id)+'"><b style="font-size:19px">'+s.name+'</b></button>'; });
+  h+='</div><div class="eyebrow">Umfang</div><div class="plans" style="grid-template-columns:1fr 1fr 1fr">';
+  [10,15,20].forEach(function(n){ h+='<button class="plan" data-a="exN" data-n="'+n+'" aria-pressed="'+(examN===n)+'"><b>'+n+'</b><span class="fine">'+Math.round(n*1.5)+' Min.</span></button>'; });
+  h+='</div><button class="btn" data-a="exStart">Prüfung starten</button><p class="fine">Du hast 90 Sekunden pro Frage. Die richtigen Antworten siehst du erst nach dem Abgeben.</p></section>';
+  return h;
+}
+function startExam(){
+  var list=shuffle(ALL.filter(function(q){return q.s===examS;})).slice(0,examN);
+  E={list:list,i:0,ans:list.map(function(){return null;}),opts:list.map(function(q){return shuffle(q.o.map(function(t,k){return {t:t,ok:k===0};}));}),start:Date.now(),endAt:Date.now()+list.length*90000,end:0,done:false};
+  stopTimer();
+  tick=setInterval(function(){ var left=Math.round((E.endAt-Date.now())/1000); var el=document.getElementById("timer"); if(el) el.textContent=fmt(left); if(left<=0) submitExam(); },1000);
+  render(); window.scrollTo(0,0);
+}
+function submitExam(){
+  if(!E||E.done) return;
+  stopTimer(); E.done=true; E.end=Math.min(Date.now(),E.endAt);
+  E.list.forEach(function(q,i){
+    if(E.ans[i]===null) return;
+    var ok=E.opts[i][E.ans[i]].ok, r=S.a[q.id]||{n:0,c:0,ok:false};
+    r.n++; if(ok) r.c++; r.ok=ok; S.a[q.id]=r;
+  });
+  if(S.last!==today()){ S.streak=(S.last===yesterday())?S.streak+1:1; S.last=today(); }
+  save(); render(); window.scrollTo(0,0);
+}
+function vExamRun(){
+  var n=E.list.length, q=E.list[E.i];
+  var h='<div class="row"><button class="back" data-a="exLeave">← Abbrechen</button><span class="chip" id="timer" title="Verbleibende Zeit">'+fmt(Math.round((E.endAt-Date.now())/1000))+'</span></div><div class="dots">';
+  for(var j=0;j<n;j++){ h+='<button class="dotb'+(E.ans[j]!==null?' on':'')+(j===E.i?' cur':'')+'" data-a="exGo" data-i="'+j+'" aria-label="Frage '+(j+1)+(E.ans[j]!==null?', beantwortet':'')+'">'+(j+1)+'</button>'; }
+  h+='</div><section class="card stack"><div class="fine">Frage '+(E.i+1)+' von '+n+'</div><p class="q">'+q.q+'</p><div class="opts">';
+  E.opts[E.i].forEach(function(o,k){ h+='<button class="opt'+(E.ans[E.i]===k?' sel':'')+'" data-a="exPick" data-k="'+k+'">'+o.t+'</button>'; });
+  h+='</div></section><div class="row" style="gap:10px"><button class="btn ghost" data-a="exGo" data-i="'+Math.max(0,E.i-1)+'"'+(E.i===0?' disabled':'')+'>Zurück</button>';
+  h+=(E.i<n-1)?'<button class="btn" data-a="exGo" data-i="'+(E.i+1)+'">Weiter</button>':'<button class="btn" data-a="exSubmit">Abgeben</button>';
+  h+='</div>';
+  if(E.i<n-1) h+='<button class="btn sec" data-a="exSubmit">Jetzt abgeben</button>';
+  return h;
+}
+function vExamResult(){
+  var n=E.list.length, c=0, open=0;
+  E.list.forEach(function(q,i){ if(E.ans[i]===null) open++; else if(E.opts[i][E.ans[i]].ok) c++; });
+  var p=Math.round(100*c/n), used=Math.round((E.end-E.start)/1000);
+  var h='<section class="card stack"><div class="eyebrow">Auswertung · '+subj(examS).name+'</div><div class="big">'+c+'<small> von '+n+' richtig ('+p+' %)</small></div><p class="muted">Zeit: '+fmt(used)+' von '+fmt(n*90)+' Minuten'+(open?' · '+open+' unbeantwortet':'')+'</p></section>';
+  var wrong=0;
+  E.list.forEach(function(q,i){
+    var a=E.ans[i], ok=(a!==null&&E.opts[i][a].ok);
+    if(ok) return; wrong++;
+    var right=E.opts[i].filter(function(o){return o.ok;})[0].t;
+    h+='<section class="card stack rev"><p class="q" style="font-size:19px">'+q.q+'</p><p><b>Deine Antwort:</b> '+(a===null?'nicht beantwortet':E.opts[i][a].t)+'</p><p><b>Richtig:</b> '+right+'</p><div class="expl"><b>Erklärung</b>'+q.e+'</div></section>';
+  });
+  if(!wrong) h+='<div class="expl good"><b>Alles richtig.</b>Keine Fehler in dieser Prüfung.</div>';
+  h+='<button class="btn" data-a="exAgain">Neue Prüfung</button><button class="btn ghost" data-a="nav" data-v="home">Zur Übersicht</button>';
+  return h;
+}
+
+/* ---------- Schreibwerkstatt ---------- */
+var CONN=/\b(außerdem|jedoch|deshalb|daher|dagegen|zwar|aber|denn|obwohl|folglich|zum Beispiel|erstens|zweitens|drittens|schließlich|dennoch|trotzdem|allerdings|somit)\b/gi;
+function nConn(t){ var m=t.match(CONN); return m?m.length:0; }
+var QUOTE=function(t){ return /„[^“]{3,}“/.test(t); };
+var NOICH=function(t){ return !/\bich\b/i.test(t); };
+var NOREDE=function(t){ return !/„/.test(t); };
+var NODU=function(t){ return !/\b(du|dir|dich|dein\w*)\b/i.test(t); };
+var WR=[
+{id:"kg", title:"Kurzgeschichte", words:[250,450], para:3,
+ prompt:"Schreibe eine Kurzgeschichte mit dem Titel „Die letzte Bahn“. Beginne mitten im Geschehen und lass das Ende offen.",
+ tips:["Eine Hauptfigur, ein Ort, ein Moment: Erzähle nicht zu viel.","Der Wendepunkt kommt im letzten Drittel.","Lass den Schluss offen und verzichte auf eine Moral."],
+ checks:["Der erste Satz führt direkt ins Geschehen.","Es gibt eine Hauptfigur sowie Ort und Zeit.","Ein Wendepunkt verändert die Situation oder die Einsicht der Figur.","Gefühle zeige ich durch Handlungen und Bilder („show, don’t tell“).","Wörtliche Rede ist richtig gesetzt.","Das Ende bleibt offen.","Die Zeitform bleibt durchgehend gleich."],
+ rx:[{l:"Wörtliche Rede kommt vor",f:function(t){return /„[^“]{2,}“/.test(t);}}]},
+{id:"ta", title:"Textanalyse", words:[150,350], para:2,
+ prompt:"Wähle einen Text aus dem Unterricht. Schreibe die Einleitung und einen Absatz zur sprachlichen Gestaltung.",
+ tips:["Einleitung: Autor, Titel, Textsorte, Jahr, Thema in ein bis zwei Sätzen.","Jeder Analysesatz: Behauptung, Beleg, Wirkung.","Nicht nacherzählen, sondern untersuchen."],
+ checks:["Die Einleitung nennt Autor, Titel, Textsorte, Erscheinungsjahr und Thema.","Ich schreibe im Präsens.","Jede Aussage folgt dem Muster Behauptung, Beleg (Zitat), Wirkung.","Zitate stehen in Anführungszeichen mit Zeilenangabe.","Ich nenne Stilmittel mit dem richtigen Fachbegriff.","Ich erzähle den Inhalt nicht nach.","Ich bleibe sachlich."],
+ rx:[{l:"Mindestens ein Zitat in Anführungszeichen",f:QUOTE},{l:"Zeilenangabe, zum Beispiel (Z. 5)",f:function(t){return /\((Z|Zeile|Zeilen|V|Vers)\.?\s*\d+/i.test(t);}}]},
+{id:"er", title:"Erörterung", words:[300,550], para:4,
+ prompt:"Sollte das Handy im Unterricht erlaubt sein? Schreibe eine Erörterung mit Einleitung, drei Argumenten und einem Schluss.",
+ tips:["Argument = These, Begründung, Beispiel.","Das stärkste Argument kommt zuletzt.","Der Schluss zieht ein klares Fazit."],
+ checks:["Die Einleitung führt zum Thema hin und nennt die Frage.","Ich habe mindestens drei Argumente.","Jedes Argument hat These, Begründung und Beispiel.","Ich nenne ein Gegenargument und gehe darauf ein.","Das stärkste Argument steht am Schluss.","Der Schluss enthält eine klare Stellungnahme.","Ich verbinde die Absätze mit Verknüpfungswörtern."],
+ rx:[{l:"Mindestens 4 Verknüpfungswörter (außerdem, jedoch, deshalb …)",f:function(t){return nConn(t)>=4;}}]},
+{id:"ko", title:"Kommentar", words:[200,380], para:3,
+ prompt:"Kommentiere: Sollten Abendschulen auch samstags unterrichten?",
+ tips:["Der erste Satz enthält deine These.","Begründe deine Meinung mit mindestens zwei Argumenten.","Ende mit Fazit oder Appell."],
+ checks:["Der erste Satz enthält meine These.","Ich nenne mindestens zwei Argumente mit Begründung.","Meine Meinung ist klar erkennbar.","Ich beziehe die Leser ein.","Der Schluss enthält ein Fazit oder einen Appell.","Ich schreibe im Präsens."],
+ rx:[{l:"Mindestens 3 Verknüpfungswörter",f:function(t){return nConn(t)>=3;}}]},
+{id:"be", title:"Bericht", words:[90,200], para:1,
+ prompt:"Gestern um 17:40 Uhr stießen an der Kreuzung Hauptstraße/Bahnhofstraße ein Auto und ein Radfahrer zusammen. Der Radfahrer wurde leicht verletzt, der Rettungsdienst traf nach 8 Minuten ein. Schreibe den Unfallbericht.",
+ tips:["Beantworte die W-Fragen: wer, was, wann, wo, wie, warum.","Schreibe im Präteritum und in zeitlicher Reihenfolge.","Bleibe sachlich, ohne Gefühle."],
+ checks:["Der Bericht beantwortet die W-Fragen.","Ich schreibe im Präteritum.","Ich berichte in der zeitlichen Reihenfolge.","Ich bleibe sachlich und werte nicht.","Ich nenne Uhrzeit und Ort genau.","Es gibt keine wörtliche Rede."],
+ rx:[{l:"Keine Ich-Form",f:NOICH},{l:"Keine wörtliche Rede",f:NOREDE}]},
+{id:"br", title:"Formeller Brief", words:[120,260], para:3,
+ prompt:"Seit zwei Wochen ist die Heizung in deiner Wohnung defekt. Schreibe an deinen Vermieter und fordere eine Reparatur.",
+ tips:["Betreff in einer Zeile, Anrede mit Komma.","Sachlich bleiben, Frist nennen.","Mit „Mit freundlichen Grüßen“ enden."],
+ checks:["Absender, Empfänger, Ort und Datum stehen oben.","Der Betreff nennt das Anliegen in einer Zeile.","Die Anrede ist höflich: „Sehr geehrte …,“","Ich beschreibe das Problem sachlich und genau.","Ich fordere eine Lösung und nenne eine Frist.","Ich schreibe in der Sie-Form.","Grußformel und Unterschrift stehen am Ende."],
+ rx:[{l:"Anrede „Sehr geehrte …“",f:function(t){return /Sehr geehrte/i.test(t);}},{l:"Grußformel „Mit freundlichen Grüßen“",f:function(t){return /Mit freundlichen Gr(ü|ue)ßen/i.test(t);}},{l:"Sie-Form, kein „du“",f:NODU}]},
+{id:"ia", title:"Inhaltsangabe", words:[80,200], para:1,
+ prompt:"Wähle einen Text aus dem Unterricht (Kurzgeschichte, Fabel oder Zeitungsartikel) und fasse ihn zusammen.",
+ tips:["Basissatz: Autor, Titel, Textsorte, Thema.","Präsens, eigene Worte, keine wörtliche Rede.","Nur das Wichtige, in der richtigen Reihenfolge."],
+ checks:["Der erste Satz nennt Autor, Titel, Textsorte und Thema.","Ich schreibe im Präsens.","Ich fasse mit eigenen Worten zusammen.","Ich verwende keine wörtliche Rede.","Ich erzähle die wichtigsten Schritte in der richtigen Reihenfolge.","Ich werte nicht."],
+ rx:[{l:"Keine wörtliche Rede",f:NOREDE},{l:"Keine Ich-Form",f:NOICH}]},
+{id:"ch", title:"Charakterisierung", words:[150,320], para:3,
+ prompt:"Charakterisiere eine Figur aus einem Text deiner Wahl.",
+ tips:["Äußeres, Verhalten, Denken, Beziehungen.","Belege jede Eigenschaft mit einem Zitat.","Am Ende steht die Wirkung der Figur."],
+ checks:["Die Einleitung nennt Figur, Text und Rolle.","Ich beschreibe Äußeres, Verhalten, Denken und Gefühle.","Ich nenne Beziehungen zu anderen Figuren.","Ich belege Aussagen mit Zitaten und Zeilenangaben.","Ich schreibe im Präsens.","Der Schluss fasst die Wirkung der Figur zusammen."],
+ rx:[{l:"Mindestens ein Zitat in Anführungszeichen",f:QUOTE}]},
+{id:"bw", title:"Bewerbungsanschreiben", words:[140,260], para:3,
+ prompt:"Bewirb dich als Buchhändler oder Buchhändlerin in einer Buchhandlung. Nenne zwei Stärken mit Beispielen.",
+ tips:["Der erste Absatz nennt die Stelle und dein Interesse.","Stärken immer mit einem Beispiel belegen.","Höflich und selbstbewusst enden."],
+ checks:["Absender, Empfänger, Datum und Betreff stehen oben.","Die Anrede ist höflich.","Der erste Absatz nennt die Stelle und mein Interesse.","Ich nenne zwei Stärken mit Beispielen.","Ich sage, warum ich zum Betrieb passe.","Das Ende ist höflich, mit Grußformel und Unterschrift.","Ich beginne nicht jeden Satz mit „Ich“."],
+ rx:[{l:"Anrede „Sehr geehrte …“",f:function(t){return /Sehr geehrte/i.test(t);}},{l:"Grußformel „Mit freundlichen Grüßen“",f:function(t){return /Mit freundlichen Gr(ü|ue)ßen/i.test(t);}}]}
+];
+var curW=null, wipe=false;
+function WRI(id){ return WR.filter(function(w){return w.id===id;})[0]; }
+function esc(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function wc(t){ var m=t.trim().match(/\S+/g); return m?m.length:0; }
+function wrec(id){ if(!S.w[id]) S.w[id]={t:"",c:[],done:false}; return S.w[id]; }
+function autoHtml(w,t){
+  if(!t.trim()) return '<p class="muted">Sobald du schreibst, erscheinen hier Hinweise zu Länge, Absätzen und Aufbau.</p>';
+  var n=wc(t), out=[];
+  out.push({ok:n>=w.words[0]&&n<=w.words[1], l:n+" Wörter (Ziel "+w.words[0]+" bis "+w.words[1]+")"});
+  var paras=t.split(/\n/).filter(function(x){return x.trim();}).length;
+  out.push({ok:paras>=w.para, l:paras+(paras===1?" Absatz":" Absätze")+" (mindestens "+w.para+")"});
+  var sents=t.split(/[.!?…]+\s+|\n+/).filter(function(x){return x.trim().length>1;});
+  if(sents.length>=5){
+    var cnt={}, mx=0, mw="";
+    sents.forEach(function(x){ var f=x.trim().split(/\s+/)[0].toLowerCase().replace(/[„“"]/g,""); cnt[f]=(cnt[f]||0)+1; if(cnt[f]>mx){ mx=cnt[f]; mw=f; } });
+    var bad=mx/sents.length>0.4;
+    out.push({ok:!bad, l:bad?mx+" von "+sents.length+" Sätzen beginnen mit „"+esc(mw)+"“":"Die Satzanfänge wechseln"});
+  }
+  w.rx.forEach(function(r){ out.push({ok:r.f(t), l:r.l}); });
+  var h='<ul class="ft">'; out.forEach(function(o){ h+='<li'+(o.ok?'':' class="warn"')+'>'+o.l+'</li>'; });
+  return h+'</ul><p class="fine">Diese Hinweise sind automatisch und ersetzen keine Rückmeldung deiner Lehrkraft.</p>';
+}
+function updateW(){
+  var w=WRI(curW), r=wrec(w.id), t=r.t;
+  document.getElementById("wcount").textContent=wc(t)+" Wörter";
+  document.getElementById("wauto").innerHTML=autoHtml(w,t);
+  var k=w.checks.filter(function(_,i){return r.c[i];}).length;
+  document.getElementById("wprog").textContent=k+" von "+w.checks.length+" erledigt";
+}
+function vWrite(){
+  var h='<button class="back" data-a="nav" data-v="home">← Zurück</button><h1 style="font-size:28px">Schreibwerkstatt</h1><p class="muted">Wähle eine Aufgabe, schreibe deinen Text und prüfe ihn mit der Checkliste. Dein Text bleibt nur auf diesem Gerät gespeichert.</p><div class="stack">';
+  WR.forEach(function(w){
+    var r=S.w[w.id], n=r?wc(r.t):0, st=(r&&r.done)?"Fertig":(n?"Entwurf":"Neu");
+    h+='<button class="topic" style="--sc:var(--c-d)" data-a="wopen" data-id="'+w.id+'"><div class="row"><b>'+w.title+'</b><span class="chip'+((r&&r.done)?'':' plain')+'">'+st+(n&&!(r&&r.done)?' · '+n+' Wörter':'')+'</span></div><span class="fine">'+w.words[0]+' bis '+w.words[1]+' Wörter</span></button>';
+  });
+  return h+'</div>';
+}
+function vWTask(){
+  var w=WRI(curW), r=wrec(w.id);
+  var h='<button class="back" data-a="write">← Alle Aufgaben</button><h1 style="font-size:28px">'+w.title+'</h1>';
+  h+='<section class="card stack"><div class="eyebrow">Aufgabe</div><p>'+w.prompt+'</p><span class="fine">Ziel: '+w.words[0]+' bis '+w.words[1]+' Wörter</span><details><summary><b>Tipps zum Aufbau</b></summary><ul class="ft" style="margin-top:8px">'+w.tips.map(function(x){return '<li>'+x+'</li>';}).join("")+'</ul></details></section>';
+  h+='<section class="card stack"><label for="wtext">Dein Text</label><textarea id="wtext" lang="de" spellcheck="true" placeholder="Schreibe hier …">'+esc(r.t)+'</textarea><div class="row"><span class="fine" id="wcount"></span><span class="fine">Wird automatisch gespeichert</span></div></section>';
+  h+='<section class="card stack"><h3>Automatische Hinweise</h3><div id="wauto"></div></section>';
+  h+='<section class="card stack"><div class="row"><h3>Checkliste</h3><span class="chip" id="wprog"></span></div>';
+  w.checks.forEach(function(c,i){ h+='<label class="ck"><input type="checkbox" data-ck="'+i+'"'+(r.c[i]?' checked':'')+'><span>'+c+'</span></label>'; });
+  h+='</section><button class="btn'+(r.done?' sec':'')+'" data-a="wdone">'+(r.done?'Als „nicht fertig“ markieren':'Als fertig markieren')+'</button>';
+  h+='<button class="btn ghost" data-a="wwipe">'+(wipe?'Wirklich löschen? Noch einmal tippen':'Text und Checkliste löschen')+'</button>';
+  return h;
+}
+
+/* ---------- Hilfen für neue Werkzeuge ---------- */
+function tool(attr,t,d,c,chip){ return '<button class="tool" style="--sc:'+c+'" '+attr+'><b>'+t+'</b><span class="fine">'+d+'</span>'+(chip?'<span class="chip">'+chip+'</span>':'')+'</button>'; }
+function ri(a,b){ return a+Math.floor(Math.random()*(b-a+1)); }
+function pick(a){ return a[ri(0,a.length-1)]; }
+function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ var t=a%b; a=b; b=t; } return a; }
+function lcm(a,b){ return a/gcd(a,b)*b; }
+function fr(n,d){ return '<span class="frac"><i>'+n+'</i><i>'+d+'</i></span>'; }
+function red(n,d){ var g=gcd(n,d)||1; return [n/g,d/g]; }
+function frs(n,d){ var r=red(n,d); return r[1]===1?String(r[0]):fr(r[0],r[1]); }
+function mn(i){ return i<0?"−"+(-i):String(i); }
+function dec(i,sc){ var neg=i<0; i=Math.abs(i); var t=String(i); while(t.length<=sc) t="0"+t; var o=sc?t.slice(0,t.length-sc)+","+t.slice(t.length-sc):t; if(o.indexOf(",")>-1) o=o.replace(/0+$/,"").replace(/,$/,""); return (neg?"−":"")+o; }
+function fmtNum(v){ return mn(Math.round(v*100)/100).replace(".",","); }
+function addDays(n){ var d=new Date(); d.setDate(d.getDate()+n); return ds(d); }
+function nextK(){
+  var best=null;
+  (S.k||[]).forEach(function(k){ var d=daysTo(k.d); if(d>=0&&(!best||d<best.d)) best={d:d,name:(k.s?subj(k.s).short:"Termin")+(k.t?" ("+esc(k.t)+")":"")}; });
+  return best;
+}
+
+/* ---------- Klausurkalender ---------- */
+function dshort(iso){ var p=iso.split("-"); return p[2]+"."+p[1]+"."+p[0].slice(2); }
+function kHtml(){
+  var up=(S.k||[]).filter(function(k){ return daysTo(k.d)>=0; }).sort(function(a,b){ return a.d<b.d?-1:a.d>b.d?1:0; });
+  var h='<section class="card stack"><h3>Klausuren und Termine</h3>';
+  if(!up.length) h+='<p class="muted">Noch nichts eingetragen. Trag deine nächste Klausur ein, dann richtet sich der Wochenplan danach.</p>';
+  else { h+='<table><tbody>'; up.forEach(function(k){ var d=daysTo(k.d); h+='<tr><td>'+dshort(k.d)+'</td><td>'+(k.s?'<b>'+subj(k.s).short+'</b> ':'')+esc(k.t||'Termin')+'<div class="fine">'+(d===0?'heute':d===1?'morgen':'in '+d+' Tagen')+'</div></td><td style="width:90px"><button class="btn ghost" style="min-height:40px;padding:4px 8px" data-a="kdel" data-id="'+k.id+'">Löschen</button></td></tr>'; }); h+='</tbody></table>'; }
+  h+='<div><label for="ks">Fach</label><select id="ks">'+DATA.map(function(x){return '<option value="'+x.id+'">'+x.name+'</option>';}).join("")+'<option value="">Sonstiges</option></select></div>';
+  h+='<div><label for="kd">Datum</label><input type="date" id="kd" min="'+today()+'"></div><div><label for="kt">Titel (optional)</label><input type="text" id="kt" placeholder="z. B. Klausur Brüche" maxlength="40"></div>';
+  h+='<p class="fine" id="kmsg"></p><button class="btn" data-a="kadd">Termin eintragen</button></section>';
+  return h;
+}
+function addK(){
+  var d=document.getElementById("kd").value, sid=document.getElementById("ks").value, t=document.getElementById("kt").value.trim();
+  var msg=document.getElementById("kmsg");
+  if(!d||daysTo(d)<0){ msg.textContent="Bitte wähle ein Datum ab heute."; return; }
+  if(!S.k) S.k=[];
+  S.k.push({id:Date.now(),s:sid,d:d,t:t.slice(0,40)}); save(); render();
+}
+
+/* ---------- Rechentrainer ---------- */
+var FREE_CALC=20;
+var FREE_ZETTEL=["bruch","dez","wort","text","tens","zeit"];
+var FREE_OWN=20;
+function zFree(id){ return S.premium||FREE_ZETTEL.indexOf(id)>-1; }
+var GEN={
+ kue:function(){ var a,b; do{ b=ri(2,12); a=ri(1,b-1); }while(gcd(a,b)!==1); var k=ri(2,7);
+   return {t:'Kürze vollständig: '+fr(a*k,b*k), kind:'frac', n:a, d:b, sol:'Teile Zähler und Nenner durch '+k+': '+fr(a*k,b*k)+' = '+fr(a,b)}; },
+ add:function(){ var ds=[2,3,4,5,6,8,10,12], b=pick(ds), d=pick(ds), a=ri(1,b+2), c=ri(1,d+2), op=Math.random()<0.5?"+":"−", L=lcm(b,d), x=a*(L/b), y=c*(L/d);
+   if(op==="−"){ if(x===y) op="+"; else if(x<y){ var ta=a,tb=b; a=c; b=d; c=ta; d=tb; x=a*(L/b); y=c*(L/d); } }
+   var n=op==="+"?x+y:x-y, r=red(n,L);
+   return {t:'Berechne und kürze: '+fr(a,b)+' '+op+' '+fr(c,d), kind:'frac', n:r[0], d:r[1], sol:'Hauptnenner '+L+': '+fr(x,L)+' '+op+' '+fr(y,L)+' = '+fr(n,L)+((r[0]!==n||r[1]!==L)?' = '+frs(n,L):'')}; },
+ mul:function(){ var a=ri(1,6), b=ri(2,9), c=ri(1,6), d=ri(2,9), n=a*c, dd=b*d, r=red(n,dd);
+   return {t:'Berechne und kürze: '+fr(a,b)+' · '+fr(c,d), kind:'frac', n:r[0], d:r[1], sol:'Zähler mal Zähler, Nenner mal Nenner: '+fr(n,dd)+((r[0]!==n||r[1]!==dd)?' = '+frs(n,dd):'')}; },
+ div:function(){ var a=ri(1,6), b=ri(2,9), c=ri(1,6), d=ri(2,9), n=a*d, dd=b*c, r=red(n,dd);
+   return {t:'Berechne und kürze: '+fr(a,b)+' : '+fr(c,d), kind:'frac', n:r[0], d:r[1], sol:'Mit dem Kehrwert multiplizieren: '+fr(a,b)+' · '+fr(d,c)+' = '+fr(n,dd)+((r[0]!==n||r[1]!==dd)?' = '+frs(n,dd):'')}; },
+ dad:function(){ var x=ri(11,899), y=ri(11,899), op=Math.random()<0.5?"+":"−"; if(op==="−"&&x<y){ var t=x; x=y; y=t; } var r=op==="+"?x+y:x-y;
+   return {t:'Berechne: '+dec(x,2)+' '+op+' '+dec(y,2), kind:'num', v:r/100, sol:'Kommas untereinander schreiben und stellenweise rechnen: '+dec(x,2)+' '+op+' '+dec(y,2)+' = '+dec(r,2)}; },
+ dml:function(){ var xi=ri(12,95), yi=ri(2,9), A=Math.random()<0.5;
+   return A?{t:'Berechne: '+dec(xi,1)+' · '+yi, kind:'num', v:xi*yi/10, sol:'Ohne Komma rechnen: '+xi+' · '+yi+' = '+(xi*yi)+'. Eine Nachkommastelle: '+dec(xi*yi,1)}
+           :{t:'Berechne: '+dec(xi,1)+' · '+dec(yi,1), kind:'num', v:xi*yi/100, sol:'Ohne Komma rechnen: '+xi+' · '+yi+' = '+(xi*yi)+'. Zwei Nachkommastellen: '+dec(xi*yi,2)}; },
+ ddv:function(){ var r=ri(12,99), d=ri(2,9), dividend=r*d;
+   return {t:'Berechne: '+dec(dividend,1)+' : '+d, kind:'num', v:r/10, sol:'Probe: '+dec(r,1)+' · '+d+' = '+dec(dividend,1)+'. Das Ergebnis ist also '+dec(r,1)}; },
+ pro:function(){ var ys=[20,40,50,60,80,100,120,150,200,250,300,400,500], ps=[5,10,12,15,20,25,30,40,50,60,75], p,y; do{ p=pick(ps); y=pick(ys); }while((p*y)%100!==0);
+   var r=p*y/100; return {t:'Wie viel sind '+p+' % von '+y+'?', kind:'num', v:r, sol:p+' % = '+p+' : 100. Also '+y+' · '+p+' : 100 = '+r}; },
+ pwi:function(){ var bs=[20,25,40,50,80,200,250], ps=[10,20,25,30,40,50,60,75], b,p; do{ b=pick(bs); p=pick(ps); }while((p*b)%100!==0); var a=p*b/100;
+   return {t:'Wie viel Prozent sind '+a+' von '+b+'?', kind:'num', v:p, sol:a+' : '+b+' = '+dec(p,2)+' = '+p+' %'}; },
+ gl1:function(){ var x=ri(-9,12), a=ri(2,9), b=0; while(!b) b=ri(-12,12); var c=a*x+b;
+   return {t:'Löse die Gleichung: '+a+'x '+(b<0?'− '+(-b):'+ '+b)+' = '+mn(c), kind:'num', v:x, sol:(b<0?'Addiere '+(-b):'Ziehe '+b+' ab')+': '+a+'x = '+mn(c-b)+'. Teile durch '+a+': x = '+mn(x)}; },
+ gl2:function(){ var x=ri(-6,10), a=ri(3,9), c=ri(1,a-1), b=ri(-10,10), d=(a-c)*x+b;
+   var bs=b===0?'':(b<0?' − '+(-b):' + '+b), ds2=d===0?'':(d<0?' − '+(-d):' + '+d);
+   return {t:'Löse die Gleichung: '+a+'x'+bs+' = '+c+'x'+ds2, kind:'num', v:x, sol:'Ziehe '+c+'x ab und bringe die Zahl ohne x auf die andere Seite: '+(a-c)+'x = '+mn(d-b)+'. Teile durch '+(a-c)+': x = '+mn(x)}; }
+};
+var RCK=[{id:'kue',name:'Brüche kürzen'},{id:'add',name:'Brüche addieren und subtrahieren'},{id:'mul',name:'Brüche multiplizieren'},{id:'div',name:'Brüche dividieren'},{id:'dad',name:'Dezimalzahlen addieren und subtrahieren'},{id:'dml',name:'Dezimalzahlen multiplizieren'},{id:'ddv',name:'Dezimalzahlen dividieren'},{id:'pro',name:'Prozent von …'},{id:'pwi',name:'Wie viel Prozent?'},{id:'gl1',name:'Gleichungen, leicht'},{id:'gl2',name:'Gleichungen, schwerer'}];
+function rcName(id){ var r=RCK.filter(function(x){return x.id===id;})[0]; return r?r.name:"Gemischt"; }
+function parseVal(str){
+  var t=String(str).trim().replace(/−/g,"-").replace(/,/g,".").replace(/\s+/g," ");
+  if(!t) return null;
+  var m=t.match(/^(-?)(\d+) (\d+)\/(\d+)$/); if(m){ if(+m[4]===0) return null; var v=+m[2]+(+m[3])/(+m[4]); return m[1]?-v:v; }
+  m=t.match(/^(-?\d+)\/(\d+)$/); if(m){ if(+m[2]===0) return null; return (+m[1])/(+m[2]); }
+  if(/^-?(\d+\.?\d*|\.\d+)$/.test(t)) return parseFloat(t);
+  return null;
+}
+function checkAns(p,str){
+  var v=parseVal(str);
+  if(v===null) return {parse:true, msg:"Das kann ich nicht lesen. Schreibe Brüche so: 3/4, Dezimalzahlen mit Komma."};
+  var target=p.kind==="frac"?p.n/p.d:p.v;
+  if(Math.abs(v-target)>1e-9) return {ok:false};
+  if(p.kind==="frac"){ var m=String(str).trim().match(/(\d+)\s*\/\s*(\d+)$/); if(m&&gcd(+m[1],+m[2])>1) return {ok:false, msg:"Der Wert stimmt, aber du kannst noch kürzen."}; }
+  return {ok:true};
+}
+function ansText(p){ return p.kind==="frac"?frs(p.n,p.d):fmtNum(p.v); }
+var RC=null;
+function rcLimit(){ return !S.premium&&S.rn>=FREE_CALC; }
+function newProb(){ var id=RC.kind==="mix"?pick(RCK).id:RC.kind; var p=GEN[id](); p.id=id; return p; }
+function startRC(kind){ RC={kind:kind,i:0,score:0,p:null,res:null,done:false,lock:false}; if(rcLimit()){ RC.lock=true; } else { RC.p=newProb(); } render(); window.scrollTo(0,0); }
+function rcCheck(){
+  if(!RC||RC.res||RC.done||RC.lock) return;
+  var el=document.getElementById("rin"), val=el?el.value:"", r=checkAns(RC.p,val);
+  if(r.parse){ var h=document.getElementById("rhint"); if(h) h.textContent=r.msg; return; }
+  var rec=S.r[RC.p.id]||{n:0,c:0}; rec.n++; if(r.ok) rec.c++; S.r[RC.p.id]=rec; S.rn++;
+  if(r.ok) RC.score++;
+  if(S.last!==today()){ S.streak=(S.last===yesterday())?S.streak+1:1; S.last=today(); }
+  save(); RC.res={ok:r.ok,msg:r.msg||""}; render();
+}
+function rcNext(){
+  RC.i++; RC.res=null;
+  if(RC.i>=10){ RC.done=true; }
+  else if(rcLimit()){ RC.lock=true; }
+  else RC.p=newProb();
+  render(); window.scrollTo(0,0);
+}
+function vRechen(){
+  if(!RC){
+    var left=Math.max(0,FREE_CALC-S.rn);
+    var h='<button class="back" data-a="nav" data-v="home">← Zurück</button><h1 style="font-size:28px">Rechentrainer</h1><p class="muted">Immer neue Aufgaben, du tippst das Ergebnis selbst ein. Brüche schreibst du als 3/4, Dezimalzahlen mit Komma. '+(S.premium?'Premium (Demo): ohne Tageslimit.':'Heute noch '+left+' kostenlose Aufgaben.')+'</p>';
+    h+='<button class="btn" data-a="rcstart" data-k="mix">Gemischte Runde (10 Aufgaben)</button><div class="stack">';
+    RCK.forEach(function(k){ var r=S.r[k.id]; h+='<button class="topic" style="--sc:var(--c-m)" data-a="rcstart" data-k="'+k.id+'"><div class="row"><b>'+k.name+'</b><span class="fine">'+(r?r.c+' von '+r.n+' richtig':'Neu')+'</span></div></button>'; });
+    return h+'</div>';
+  }
+  if(RC.lock) return '<section class="card stack"><div class="eyebrow">Tageslimit erreicht</div><h2>Du hast heute '+FREE_CALC+' Aufgaben gerechnet.</h2><p class="muted">Morgen stehen wieder '+FREE_CALC+' kostenlose Aufgaben bereit. Mit Premium rechnest du ohne Limit.</p><button class="btn" data-a="nav" data-v="premium">Premium ansehen</button><button class="btn ghost" data-a="nav" data-v="home">Zur Übersicht</button></section>';
+  if(RC.done) return '<section class="card stack"><div class="eyebrow">Ergebnis</div><div class="big">'+RC.score+'<small> von 10 richtig</small></div><p class="muted">'+(RC.score>=9?'Sehr stark.':RC.score>=6?'Gut, mit etwas Übung wird es noch sicherer.':'Übe diese Art noch ein paar Runden, die Lösungswege helfen dabei.')+'</p></section><button class="btn" data-a="rcstart" data-k="'+RC.kind+'">Nächste Runde</button><button class="btn sec" data-a="rechen">Andere Art wählen</button><button class="btn ghost" data-a="nav" data-v="home">Zur Übersicht</button>';
+  var h='<button class="back" data-a="rcleave">← Beenden</button><div class="stack"><div class="row"><span class="chip plain">'+rcName(RC.kind==="mix"?"":RC.p.id)+(RC.kind==="mix"?'Gemischt':'')+'</span><span class="fine">Aufgabe '+(RC.i+1)+' von 10</span></div><div class="bar"><i style="width:'+(100*(RC.i+(RC.res?1:0))/10)+'%"></i></div></div>';
+  h+='<section class="card stack"><p class="calc">'+RC.p.t+'</p>';
+  if(!RC.res){ h+='<input class="ain" id="rin" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Deine Antwort" placeholder="Antwort"><p class="fine" id="rhint"></p><button class="btn" data-a="rccheck">Prüfen</button>'; }
+  h+='</section>';
+  if(RC.res){
+    h+='<div class="expl '+(RC.res.ok?'good':'bad')+'"><b>'+(RC.res.ok?'Richtig.':'Nicht ganz.')+'</b>'+(RC.res.ok?'':(RC.res.msg?RC.res.msg+' ':'')+'Richtig ist: '+ansText(RC.p)+'<br>')+'<div style="margin-top:6px">'+RC.p.sol+'</div></div>';
+    h+='<button class="btn" data-a="rcnext">'+(RC.i+1<10?'Weiter':'Ergebnis ansehen')+'</button>';
+  }
+  return h;
+}
+
+/* ---------- Lernzettel ---------- */
+var ZT=[
+{id:"bruch",s:"m",t:"Bruchrechnen",sec:[
+ ["Grundbegriffe",["Zähler (oben) und Nenner (unten). Der Nenner sagt, in wie viele gleiche Teile das Ganze geteilt ist.","Echter Bruch: Zähler kleiner als Nenner, der Wert ist kleiner als 1.","Gemischte Zahl: 7/4 = 1 ¾."]],
+ ["Kürzen und Erweitern",["Kürzen: Zähler und Nenner durch dieselbe Zahl teilen, am besten durch den größten gemeinsamen Teiler.","Erweitern: Zähler und Nenner mit derselben Zahl multiplizieren.","Der Wert des Bruchs ändert sich dabei nicht."]],
+ ["Addieren und Subtrahieren",["Zuerst gleichnamig machen (Hauptnenner), dann nur die Zähler addieren oder subtrahieren.","Beispiel: 1/2 + 1/3 = 3/6 + 2/6 = 5/6","Die Nenner werden nie addiert."]],
+ ["Multiplizieren",["Zähler mal Zähler, Nenner mal Nenner.","Beispiel: 2/3 · 3/5 = 6/15 = 2/5"]],
+ ["Dividieren",["Mit dem Kehrwert multiplizieren.","Beispiel: 3/4 : 3/8 = 3/4 · 8/3 = 2"]]]},
+{id:"dez",s:"m",t:"Dezimalzahlen und Prozent",sec:[
+ ["Dezimalzahlen",["Stellen nach dem Komma: Zehntel, Hundertstel, Tausendstel.","Addieren und Subtrahieren: Kommas untereinander schreiben.","Multiplizieren: ohne Komma rechnen, dann die Nachkommastellen beider Faktoren zusammenzählen.","Dividieren: Komma bei beiden Zahlen gleich weit nach rechts schieben, bis der Divisor ganz ist."]],
+ ["Umwandeln und Runden",["Bruch in Dezimalzahl: Zähler durch Nenner teilen (3/4 = 3 : 4 = 0,75).","Prozent in Dezimalzahl: durch 100 teilen (45 % = 0,45).","Runden: Ist die nächste Stelle 5 oder größer, wird aufgerundet."]],
+ ["Prozentrechnung",["Prozentwert = Grundwert · Prozentsatz : 100","Prozentsatz = Prozentwert : Grundwert · 100","Grundwert = Prozentwert : Prozentsatz · 100","Beispiel: 15 % von 80 = 80 · 15 : 100 = 12","Änderungen in Prozent beziehst du immer auf den alten Wert."]]]},
+{id:"formel",s:"m",t:"Gleichungen, Terme und Flächen",sec:[
+ ["Gleichungen lösen",["Auf beiden Seiten dasselbe tun (Äquivalenzumformung).","Erst die Zahlen ohne x auf die andere Seite bringen, dann durch die Zahl vor dem x teilen.","Klammern zuerst, Punkt vor Strich.","Beispiel: 3x + 5 = 20, also 3x = 15, also x = 5"]],
+ ["Binomische Formeln",["(a + b)² = a² + 2ab + b²","(a − b)² = a² − 2ab + b²","(a + b)(a − b) = a² − b²"]],
+ ["Flächen und Umfang",["Rechteck: A = a · b, U = 2 · (a + b)","Quadrat: A = a², U = 4 · a","Dreieck: A = ½ · g · h","Trapez: A = ½ · (a + c) · h","Kreis: A = π · r², U = 2 · π · r"]],
+ ["Satz des Pythagoras",["Im rechtwinkligen Dreieck gilt a² + b² = c², c ist die Hypotenuse.","Beispiel: 3² + 4² = 25, also c = 5."]],
+ ["Volumen",["Quader: V = a · b · c","Zylinder: V = π · r² · h"]]]},
+{id:"abl",s:"m",t:"Ableitungsregeln",sec:[
+ ["Regeln",["Potenzregel: (xⁿ)′ = n · xⁿ⁻¹","Faktorregel: (c · f)′ = c · f′","Summenregel: (f + g)′ = f′ + g′","Produktregel: (u · v)′ = u′ · v + u · v′","Kettenregel: (f(g(x)))′ = f′(g(x)) · g′(x)"]],
+ ["Wichtige Funktionen",["(eˣ)′ = eˣ und (ln x)′ = 1/x","(sin x)′ = cos x und (cos x)′ = −sin x"]],
+ ["Extrem- und Wendepunkte",["Notwendig für Extremstellen: f′(x) = 0","f″(x) < 0: Hochpunkt, f″(x) > 0: Tiefpunkt","Wendestelle: f″(x) = 0 und f‴(x) ≠ 0"]]]},
+{id:"sto",s:"m",t:"Stochastik",sec:[
+ ["Grundregeln",["Laplace: P = günstige Ergebnisse : mögliche Ergebnisse","Gegenereignis: P(nicht A) = 1 − P(A)","Unabhängig: P(A∩B) = P(A) · P(B)","Bedingt: P(A|B) = P(A∩B) : P(B)"]],
+ ["Binomialverteilung",["Erwartungswert: E(X) = n · p","Varianz: Var(X) = n · p · (1 − p)","P(X = k) = (n über k) · pᵏ · (1 − p)ⁿ⁻ᵏ"]]]},
+{id:"wort",s:"d",t:"Wortarten",sec:[
+ ["Veränderliche Wortarten",["Nomen (Haus), Artikel (der, ein), Pronomen (sie, mein), Adjektiv (schnell), Verb (laufen)","Verben konjugiert man, Nomen, Artikel und Adjektive deklinieren man."]],
+ ["Unveränderliche Wortarten",["Adverb (gestern, dort), Präposition (auf, mit), Konjunktion (weil, und), Interjektion (ach)"]],
+ ["Tipps",["Nomen schreibt man groß.","Adjektive lassen sich steigern: schnell, schneller, am schnellsten."]]]},
+{id:"fall",s:"d",t:"Fälle und Satzglieder",sec:[
+ ["Die vier Fälle",["Nominativ: Wer oder was?","Genitiv: Wessen?","Dativ: Wem?","Akkusativ: Wen oder was?"]],
+ ["Satzglieder",["Subjekt: Wer oder was tut etwas?","Prädikat: Was geschieht? (das Verb)","Objekte: Akkusativ (Wen oder was?) und Dativ (Wem?)","Adverbiale: Wann? Wo? Wie? Warum?","Umstellprobe: Was sich gemeinsam verschieben lässt, ist ein Satzglied."]]]},
+{id:"stil",s:"d",t:"Stilmittel",sec:[
+ ["Bilder",["Metapher: Bild ohne „wie“ (der Zahn der Zeit)","Vergleich: mit „wie“ oder „als“","Personifikation: Dinge handeln wie Menschen"]],
+ ["Wiederholung und Klang",["Anapher: gleicher Anfang aufeinanderfolgender Sätze oder Verse","Alliteration: gleicher Anfangslaut (Milch macht müde Männer munter)"]],
+ ["Wirkung und Inhalt",["Antithese: Gegensätze werden gegenübergestellt","Hyperbel: starke Übertreibung","Ironie: Das Gegenteil des Gemeinten wird gesagt","Euphemismus: beschönigende Umschreibung","Klimax: Steigerung in Stufen","Rhetorische Frage: Frage ohne erwartete Antwort"]],
+ ["Satzbau und Vers",["Parataxe: Satzreihe, Hypotaxe: Satzgefüge mit Nebensätzen","Ellipse: Satzteile fehlen","Enjambement: Der Satz läuft über das Versende hinaus"]]]},
+{id:"text",s:"d",t:"Textsorten und ihr Aufbau",sec:[
+ ["Textanalyse",["Einleitung: Autor, Titel, Textsorte, Jahr, Thema","Inhalt und Aufbau kurz darstellen","Sprachliche Mittel: Behauptung, Beleg (Zitat mit Zeile), Wirkung","Fazit. Zeitform: Präsens."]],
+ ["Erörterung",["Einleitung mit Hinführung und Frage","Hauptteil: Argumente aus These, Begründung und Beispiel, das stärkste zuletzt","Schluss mit klarer Stellungnahme"]],
+ ["Kommentar",["These am Anfang, Argumente, klare Meinung, Fazit oder Appell"]],
+ ["Bericht und Inhaltsangabe",["Bericht: W-Fragen, Präteritum, sachlich, zeitlich geordnet","Inhaltsangabe: Basissatz, Präsens, eigene Worte, keine wörtliche Rede, keine Wertung"]],
+ ["Brief, Charakterisierung, Kurzgeschichte",["Formeller Brief: Absender, Empfänger, Datum, Betreff, Anrede, Text, Gruß, Unterschrift, Sie-Form","Charakterisierung: Äußeres, Verhalten, Denken und Gefühle, Beziehungen, Wirkung, mit Belegen","Kurzgeschichte: offener Anfang, offenes Ende, Ausschnitt aus dem Alltag, Wendepunkt"]]]},
+{id:"rs",s:"d",t:"Rechtschreibung und Zeichensetzung",sec:[
+ ["Häufige Fallen",["das (ersetzbar durch „dieses“ oder „welches“) und dass (Konjunktion)","ß nach langem Vokal oder Doppellaut (Fuß, heiß), ss nach kurzem Vokal (muss)","seid gehört zu „sein“, seit nennt einen Zeitpunkt","Verben und Adjektive nach Artikel schreibt man groß (das Laufen)"]],
+ ["Kommas",["Vor Nebensätzen und bei Relativsätzen","In Aufzählungen, aber nicht vor „und“ und „oder“","Wörtliche Rede: „Komm her“, sagte er."]]]},
+{id:"epo",s:"d",t:"Epochen im Überblick",sec:[
+ ["Von 1600 bis 1800",["Barock (ca. 1600 bis 1720): Vergänglichkeit, Vanitas, Memento mori","Aufklärung (ca. 1720 bis 1785): Vernunft und Toleranz, zum Beispiel Lessing","Sturm und Drang (ca. 1767 bis 1785): Gefühl und Genie, der junge Goethe und Schiller","Weimarer Klassik (ca. 1786 bis 1805): Humanität und Harmonie, Goethe und Schiller"]],
+ ["Von 1800 bis 1925",["Romantik (ca. 1795 bis 1835): Sehnsucht, Natur, Phantasie, zum Beispiel Eichendorff und Novalis","Vormärz (ca. 1830 bis 1848): politische Literatur, zum Beispiel Büchner und Heine","Realismus (ca. 1848 bis 1890): wirklichkeitsnah, zum Beispiel Fontane und Storm","Naturalismus (ca. 1880 bis 1900): Milieu und soziale Not, zum Beispiel Hauptmann","Expressionismus (ca. 1910 bis 1925): Großstadt, Angst, Krieg, zum Beispiel Heym und Trakl"]]]},
+{id:"tens",s:"e",t:"Tenses und Grammar",sec:[
+ ["Zeiten",["Simple present: Gewohnheiten und Fakten (She works.)","Present progressive: gerade jetzt (She is working.)","Simple past: abgeschlossen in der Vergangenheit (She worked.)","Present perfect: Bezug zur Gegenwart, for + Zeitspanne, since + Zeitpunkt (She has worked here since 2020.)","Past perfect: vorzeitig zu einem Zeitpunkt in der Vergangenheit (She had left before I arrived.)"]],
+ ["Bedingungssätze",["Type I: If it rains, we will stay at home.","Type II: If I had time, I would learn Spanish.","Type III: If she had studied, she would have passed."]],
+ ["Passiv und indirekte Rede",["Passiv: be + past participle (The letter was sent.)","Indirekte Rede: Backshift, will wird zu would, am und is werden zu was."]]]},
+{id:"link",s:"e",t:"Linking words",sec:[
+ ["Nach Funktion",["Gegensatz: however, but, although, whereas, nevertheless","Ergänzung: moreover, in addition, besides","Grund und Folge: because, therefore, as a result, so","Beispiel: for example, for instance","Schluss: in conclusion, to sum up, finally","Zeit: first, then, afterwards, meanwhile"]]]},
+{id:"anl",s:"e",t:"Analysis and letters",sec:[
+ ["Text analysis",["Write in the simple present.","Introduction: title, author, text type, date, topic.","Useful phrases: The author uses … to emphasise … / This creates an atmosphere of …","Give line references: (l. 5)."]],
+ ["Formal letters and comments",["Dear Sir or Madam, … Yours faithfully","Dear Mr Smith, … Yours sincerely","Comment: introduction, arguments for and against, own opinion as conclusion."]]]},
+{id:"zeit",s:"g",t:"Zeitleiste 1871 bis 1990",sec:[
+ ["Kaiserreich bis Weimar",["1871 Gründung des Deutschen Kaiserreichs","1914 Beginn des Ersten Weltkriegs","1918 Novemberrevolution, Ausrufung der Republik","1919 Versailler Vertrag und Weimarer Verfassung","1923 Hyperinflation und Hitler-Putsch","1929 Beginn der Weltwirtschaftskrise"]],
+ ["Nationalsozialismus",["1933 Hitler wird Reichskanzler, Ermächtigungsgesetz","1935 Nürnberger Gesetze","1938 Novemberpogrome","1939 Beginn des Zweiten Weltkriegs","1942 Wannseekonferenz","1944 Attentat vom 20. Juli","1945 Kriegsende in Europa am 8. Mai"]],
+ ["Teilung und Einheit",["1948/49 Berlin-Blockade und Luftbrücke","1949 Gründung der Bundesrepublik und der DDR","1953 Volksaufstand am 17. Juni","1961 Bau der Berliner Mauer","1989 Mauerfall am 9. November","1990 Deutsche Einheit am 3. Oktober"]]]},
+{"id": "lin", "s": "m", "t": "Lineare Funktionen und Gleichungssysteme", "sec": [["Gerade y = mx + t", ["m ist die Steigung, t der y-Achsenabschnitt.", "Steigung durch zwei Punkte: m = (y₂ − y₁) : (x₂ − x₁)", "Nullstelle: y = 0 setzen und nach x auflösen.", "Parallel: gleiche Steigung. Senkrecht: m₁ · m₂ = −1."]], ["Gleichungssysteme", ["Einsetzverfahren: eine Gleichung nach einer Variablen auflösen und einsetzen.", "Additionsverfahren: Gleichungen so addieren, dass eine Variable wegfällt.", "Falsche Aussage (0 = 4): keine Lösung. Wahre Aussage (0 = 0): unendlich viele Lösungen."]], ["Ungleichungen", ["Wie Gleichungen lösen. Bei Multiplikation oder Division mit einer negativen Zahl dreht sich das Zeichen um."]]]},
+{"id": "wur", "s": "m", "t": "Wurzeln und Potenzen", "sec": [["Potenzgesetze", ["aᵐ · aⁿ = aᵐ⁺ⁿ und aᵐ : aⁿ = aᵐ⁻ⁿ", "(aᵐ)ⁿ = aᵐ·ⁿ", "a⁻ⁿ = 1 : aⁿ und a⁰ = 1", "a^(1/n) = ⁿ√a und a^(m/n) = (ⁿ√a)ᵐ"]], ["Wurzelgesetze", ["√(a · b) = √a · √b und √(a : b) = √a : √b", "√(a²) = |a|", "Nenner rational machen: 1/√a = √a / a"]]]},
+{"id": "qua", "s": "m", "t": "Quadratische Funktionen und Gleichungen", "sec": [["Formen", ["Normalform: y = ax² + bx + c", "Scheitelpunktform: y = a(x − d)² + e, Scheitel (d|e)", "a > 0: nach oben geöffnet, a < 0: nach unten."]], ["Gleichungen lösen", ["Mitternachtsformel: x = (−b ± √(b² − 4ac)) : (2a)", "Diskriminante D = b² − 4ac: D > 0 zwei, D = 0 eine, D < 0 keine reelle Lösung.", "Satz von Vieta für x² + px + q = 0: x₁ + x₂ = −p und x₁ · x₂ = q"]]]},
+{"id": "tri", "s": "m", "t": "Trigonometrie", "sec": [["Im rechtwinkligen Dreieck", ["sin α = Gegenkathete : Hypotenuse", "cos α = Ankathete : Hypotenuse", "tan α = Gegenkathete : Ankathete"]], ["Bogenmaß und Graphen", ["180° = π und 360° = 2π. Umrechnung: Bogenmaß = Grad · π : 180", "Werte: sin 30° = 0,5, sin 90° = 1, cos 0° = 1, cos 60° = 0,5", "y = a · sin(bx): Amplitude |a|, Periode 2π : b"]]]},
+{"id": "exp", "s": "m", "t": "Exponentialfunktionen und Logarithmus", "sec": [["Wachstum und Zerfall", ["f(x) = a · bˣ. b > 1: Wachstum, 0 < b < 1: Zerfall.", "Prozentuales Wachstum um p %: Faktor b = 1 + p/100", "Halbwertszeit: Nach jeder Halbwertszeit ist nur noch die Hälfte übrig."]], ["Logarithmus", ["logₐ(x) ist die Zahl, mit der man a potenzieren muss, um x zu erhalten.", "logₐ(1) = 0 und logₐ(a) = 1", "Aus aˣ = c folgt x = logₐ(c)."]]]},
+{"id": "ess", "s": "d", "t": "Essay und Interpretation", "sec": [["Essay", ["Subjektiv, nachdenklich, mit freierem Aufbau", "Eine These oder Frage, Beispiele, eigene Gedanken, ein Gedankenbogen von Anfang bis Schluss"]], ["Interpretation", ["Einleitung: Autor, Titel, Textsorte, Thema, Deutungshypothese", "Hauptteil: Inhalt, Aufbau, Sprache und Form, Deutung, jeweils mit Beleg", "Schluss: Fazit und Ausblick. Zeitform: Präsens.", "Zitate in Anführungszeichen mit Stellenangabe, zum Beispiel (Z. 12)."]], ["Aufklärung und Sturm und Drang", ["Aufklärung: Vernunft, Toleranz, Selbstdenken. Kants Wahlspruch „Sapere aude“.", "Sturm und Drang: Gefühl, Genie, Auflehnung gegen Zwänge."]]]},
+{"id": "med", "s": "d", "t": "Rhetorik, Medien und Fake News", "sec": [["Überzeugungsmittel", ["Ethos: Glaubwürdigkeit des Sprechers", "Pathos: Appell an Gefühle", "Logos: Appell an den Verstand, Argumente und Belege"]], ["Medien kritisch lesen", ["Quelle prüfen, zweite unabhängige Quelle suchen, Datum und Absender beachten.", "Clickbait: reißerische Überschrift. Filterblase: Algorithmus zeigt Passendes zu deinen Interessen.", "Bericht informiert, Kommentar wertet.", "Strohmann-Argument: Die Gegenposition wird verzerrt dargestellt."]], ["Internetquellen belegen", ["Autor, Titel, URL, Abrufdatum"]]]},
+{id:"phy",s:"p",t:"Formelsammlung Physik",sec:[
+ ["Mechanik",["Geschwindigkeit: v = s : t","Kraft: F = m · a","Gewichtskraft: F = m · g (g ≈ 9,81 m/s²)","Arbeit: W = F · s","Kinetische Energie: E = ½ · m · v²","Höhenenergie: E = m · g · h","Leistung: P = W : t"]],
+ ["Elektrizität",["Ohmsches Gesetz: U = R · I","Leistung: P = U · I","Reihenschaltung: R = R₁ + R₂","Parallelschaltung: 1/R = 1/R₁ + 1/R₂"]],
+ ["Wellen und Quanten",["Wellen: c = λ · f","Photonenenergie: E = h · f","Nach n Halbwertszeiten ist (1/2)ⁿ der Probe übrig."]]]}
+];
+var curZ=null;
+function vZettel(){
+  var h='<button class="back" data-a="nav" data-v="home">← Zurück</button><h1 style="font-size:28px">Lernzettel</h1><p class="muted">Kurz und zum Nachschlagen, zum Beispiel vor der Klausur.</p>';
+  DATA.forEach(function(sj){
+    var list=ZT.filter(function(z){return z.s===sj.id;}); if(!list.length) return;
+    h+='<div class="stack"><h3><span class="dot" style="--sc:'+sj.color+'"></span>'+sj.name+'</h3>';
+    list.forEach(function(z){ h+='<button class="topic" style="--sc:'+sj.color+'" data-a="zopen" data-id="'+z.id+'"><div class="row"><b>'+z.t+'</b>'+(zFree(z.id)?'':'<span class="chip">Premium</span>')+'</div></button>'; });
+    h+='</div>';
+  });
+  return h;
+}
+function vZDetail(){
+  var z=ZT.filter(function(x){return x.id===curZ;})[0]; if(!z) return vZettel();
+  var h='<button class="back" data-a="zettel">← Alle Lernzettel</button><h1 style="font-size:28px">'+z.t+'</h1>';
+  z.sec.forEach(function(sc){ h+='<section class="card stack"><h3>'+sc[0]+'</h3><ul class="zl">'+sc[1].map(function(x){return '<li>'+x+'</li>';}).join("")+'</ul></section>'; });
+  return h;
+}
+
+/* ---------- Vokabeltrainer ---------- */
+var VOC=[
+{id:"a",name:"Alltag und Beruf",w:[
+ ["to apply for a job","sich bewerben","He applied for a job at a bank."],["salary","Gehalt","Her salary is paid monthly."],["employer","Arbeitgeber","My employer offers training."],["employee","Arbeitnehmer, Angestellte","Each employee gets a key."],
+ ["to earn","verdienen","She earns good money."],["experience","Erfahrung","I have experience in sales."],["skill","Fähigkeit","Communication is an important skill."],["deadline","Frist, Abgabetermin","The deadline is on Friday."],
+ ["to attend","teilnehmen an, besuchen","He attends evening classes."],["to afford","sich leisten","I can’t afford a new car."],["rent","Miete","The rent is due on the first."],["to improve","verbessern","I want to improve my English."],
+ ["challenge","Herausforderung","Learning at night is a challenge."],["to manage","schaffen, leiten","She managed to finish on time."],["colleague","Kollege, Kollegin","My colleague helped me."],["appointment","Termin","I have a doctor’s appointment."]]},
+{id:"b",name:"Gesellschaft und Medien",w:[
+ ["society","Gesellschaft","Society is changing fast."],["government","Regierung","The government plans new laws."],["environment","Umwelt","We must protect the environment."],["to protect","schützen","Masks protect you."],
+ ["influence","Einfluss","Social media has a big influence."],["to spread","verbreiten","News spreads quickly online."],["to share","teilen","She shared the photo."],["privacy","Privatsphäre","Privacy is a human right."],
+ ["fake news","Falschmeldungen","Fake news can be dangerous."],["to report","berichten","The paper reported on the event."],["headline","Schlagzeile","The headline caught my eye."],["opinion","Meinung","Everyone has the right to an opinion."],
+ ["to criticise","kritisieren","He criticised the plan."],["equal","gleich, gleichberechtigt","All people are equal."],["rights","Rechte","Workers have rights."],["to depend on","abhängen von","It depends on the weather."]]},
+{id:"c",name:"Argumentieren und Analysieren",w:[
+ ["advantage","Vorteil","One advantage is the low price."],["disadvantage","Nachteil","A disadvantage is the noise."],["to argue","argumentieren, streiten","She argues that rules help."],["to point out","darauf hinweisen","He pointed out a mistake."],
+ ["evidence","Beleg, Beweis","There is no evidence for this."],["to conclude","schlussfolgern","We can conclude that it works."],["in my opinion","meiner Meinung nach","In my opinion, it is unfair."],["on the one hand … on the other hand","einerseits … andererseits","On the one hand it is cheap, on the other hand it is slow."],
+ ["to emphasise","betonen","The author emphasises the danger."],["to suggest","vorschlagen, andeuten","The text suggests a change."],["to reveal","offenbaren, zeigen","The ending reveals the truth."],["to compare","vergleichen","Compare the two characters."],
+ ["effect","Wirkung","The effect is strong."],["to convey","vermitteln","The image conveys fear."],["tone","Ton, Stimmung","The tone is ironic."],["narrator","Erzähler","The narrator is a child."]]},
+{id:"d",name:"Falsche Freunde",w:[
+ ["actually","tatsächlich (nicht: aktuell)","Actually, I live in Munich."],["eventually","schließlich (nicht: eventuell)","Eventually, she agreed."],["sensible","vernünftig (nicht: sensibel)","That is a sensible idea."],["gift","Geschenk (nicht: Gift)","This is a gift for you."],
+ ["chef","Koch (nicht: Chef)","The chef cooks well."],["to become","werden (nicht: bekommen)","He became a teacher."],["sympathetic","mitfühlend (nicht: sympathisch)","She is very sympathetic."],["handy","praktisch (nicht: Handy)","A handy tool."]]}
+];
+var V=null, vdir="en";
+function vcards(setId){ var out=[]; VOC.forEach(function(st){ if(setId&&setId!==st.id) return; st.w.forEach(function(w,i){ out.push({id:st.id+i,en:w[0],de:w[1],ex:w[2]}); }); });
+  if(!setId||setId==="own") (S.cv||[]).forEach(function(c){ out.push({id:"u"+c.id,en:c.en,de:c.de,ex:""}); }); return out; }
+function vstats(list){ var due=0,nw=0,lrn=0,t=today(); list.forEach(function(c){ var r=S.v[c.id]; if(!r) nw++; else { if(r.due<=t) due++; if(r.b>=3) lrn++; } }); return {due:due,nw:nw,lrn:lrn,n:list.length}; }
+function startV(setId){
+  var all=vcards(setId), t=today();
+  var due=all.filter(function(c){ return S.v[c.id]&&S.v[c.id].due<=t; }), nw=all.filter(function(c){ return !S.v[c.id]; });
+  var list=shuffle(due).slice(0,10); if(list.length<10) list=list.concat(shuffle(nw).slice(0,10-list.length));
+  if(!list.length){ V={list:[],i:0,done:true,empty:true,known:0,seen:0,re:{}}; }
+  else V={list:list,i:0,flip:false,known:0,seen:0,done:false,empty:false,re:{}};
+  render(); window.scrollTo(0,0);
+}
+function vAnswer(known){
+  var c=V.list[V.i], r=S.v[c.id]||{b:0,due:today()}, INTV=[0,1,3,7,14,30];
+  var first=!V.re[c.id];
+  if(known){ r.b=Math.min(5,r.b+1); if(first) V.known++; } else { r.b=0; if(first){ V.re[c.id]=true; V.list.push(c); } }
+  r.due=addDays(INTV[r.b]); S.v[c.id]=r; if(first) V.seen++;
+  if(S.last!==today()){ S.streak=(S.last===yesterday())?S.streak+1:1; S.last=today(); }
+  save(); V.i++; V.flip=false; if(V.i>=V.list.length) V.done=true; render(); window.scrollTo(0,0);
+}
+function vBtns(){ return V.flip?'<div class="row" style="gap:10px"><button class="btn sec" data-a="vno">Nicht gewusst</button><button class="btn" data-a="vyes">Gewusst</button></div>':'<button class="btn" data-a="vflip">Karte umdrehen</button>'; }
+function flipCard(){
+  if(!V||V.done||V.flip) return;
+  V.flip=true; var fc=document.getElementById("fc"), vb=document.getElementById("vbtns");
+  if(fc&&fc.classList&&vb){ fc.classList.add("flip"); var bk=document.getElementById("fback"); if(bk) bk.setAttribute("aria-hidden","false"); vb.innerHTML=vBtns(); }
+  else render();
+}
+function vVok(){
+  if(!V){
+    var h='<button class="back" data-a="nav" data-v="home">← Zurück</button><h1 style="font-size:28px">Vokabeln</h1><p class="muted">Karteikarten mit Wiederholung: Was du weißt, kommt später wieder, was du nicht weißt, schon bald.</p>';
+    h+='<div class="plans"><button class="plan" data-a="vdir" data-d="en" aria-pressed="'+(vdir==="en")+'"><b style="font-size:17px">Englisch → Deutsch</b></button><button class="plan" data-a="vdir" data-d="de" aria-pressed="'+(vdir==="de")+'"><b style="font-size:17px">Deutsch → Englisch</b></button></div>';
+    var all=vstats(vcards("")); h+='<button class="btn" data-a="vstart" data-id="">Alle Sets, fällige zuerst ('+all.due+' fällig, '+all.nw+' neu)</button><div class="stack">';
+    var own=vstats(vcards("own")); h+='<button class="topic" style="--sc:var(--accent)" data-a="vstart" data-id="own"><div class="row"><b>Meine Vokabeln</b><span class="fine">'+own.n+' Karten</span></div><span class="fine">'+(own.n?own.due+' fällig · '+own.nw+' neu · '+own.lrn+' gelernt':'Noch leer. Trag unten deine ersten Wörter ein.')+'</span></button>';
+    VOC.forEach(function(st){ var x=vstats(vcards(st.id)); h+='<button class="topic" style="--sc:var(--c-e)" data-a="vstart" data-id="'+st.id+'"><div class="row"><b>'+st.name+'</b><span class="fine">'+x.n+' Karten</span></div><span class="fine">'+x.due+' fällig · '+x.nw+' neu · '+x.lrn+' gelernt</span></button>'; });
+    h+='</div><section class="card stack"><h3>Eigene Vokabeln eintragen</h3><p class="fine">'+(S.premium?(BETA?'':'Unbegrenzt (Premium).'):S.cv.length+' von '+FREE_OWN+' kostenlosen Karten belegt.')+'</p><div><label for="ven">Englisch</label><input type="text" id="ven" maxlength="60" autocomplete="off" autocapitalize="off"></div><div><label for="vde">Deutsch</label><input type="text" id="vde" maxlength="60" autocomplete="off"></div><p class="fine" id="vmsg"></p><button class="btn" data-a="vadd">Hinzufügen</button>';
+    if(S.cv.length){ h+='<table><tbody>'; S.cv.slice().reverse().forEach(function(c){ h+='<tr><td><b>'+esc(c.en)+'</b><div class="fine">'+esc(c.de)+'</div></td><td style="width:90px"><button class="btn ghost" style="min-height:40px;padding:4px 8px" data-a="vdel" data-id="'+c.id+'">Löschen</button></td></tr>'; }); h+='</tbody></table>'; }
+    return h+'</section>';
+  }
+  if(V.done){
+    if(V.empty) return '<section class="card stack"><div class="eyebrow">Alles erledigt</div><h2>Heute ist hier nichts fällig.</h2><p class="muted">Komm morgen wieder oder wähle ein anderes Set.</p></section><button class="btn" data-a="vok">Zurück zu den Sets</button>';
+    return '<section class="card stack"><div class="eyebrow">Runde geschafft</div><div class="big">'+V.known+'<small> von '+V.seen+' gewusst</small></div><p class="muted">Nicht gewusste Karten kommen früh wieder dran.</p></section><button class="btn" data-a="vok">Zurück zu den Sets</button><button class="btn ghost" data-a="nav" data-v="home">Zur Übersicht</button>';
+  }
+  var c=V.list[V.i], front=vdir==="en"?c.en:c.de, back=vdir==="en"?c.de:c.en;
+  var h='<button class="back" data-a="vok">← Beenden</button><div class="stack"><div class="row"><span class="chip plain">Karte '+(V.i+1)+' von '+V.list.length+'</span></div><div class="bar"><i style="width:'+(100*V.i/V.list.length)+'%"></i></div></div>';
+  var fl=vdir==="en"?["Englisch","Deutsch"]:["Deutsch","Englisch"];
+  h+='<div class="fcard'+(V.flip?' flip':'')+'" id="fc" data-a="vflip"><div class="fin"><div class="face front"><span class="lang">'+fl[0]+'</span><div class="w">'+esc(front)+'</div><small>Tippen zum Umdrehen</small></div><div class="face back" id="fback" aria-hidden="'+(V.flip?'false':'true')+'"><span class="lang">'+fl[1]+'</span><div class="w" style="color:var(--accent)">'+esc(back)+'</div>'+(c.ex?'<small>'+esc(c.ex)+'</small>':'')+'</div></div></div>';
+  h+='<div id="vbtns">'+vBtns()+'</div>';
+  return h;
+}
+
+function addV(){
+  var en=document.getElementById("ven"), de=document.getElementById("vde"), m=document.getElementById("vmsg");
+  var a=en.value.trim().slice(0,60), b=de.value.trim().slice(0,60);
+  if(!a||!b){ m.textContent="Bitte trag beide Felder aus."; return; }
+  if(!S.cv) S.cv=[];
+  if(!S.premium&&S.cv.length>=FREE_OWN){ m.textContent="Kostenlos sind "+FREE_OWN+" eigene Karten möglich. Lösche eine oder wechsle zu Premium."; return; }
+  if(S.cv.length>=300){ m.textContent="Du hast schon 300 eigene Karten, lösche erst ein paar."; return; }
+  S.cv.push({id:Date.now()+S.cv.length,en:a,de:b}); save(); render();
+  var f=document.getElementById("ven"); if(f&&f.focus) f.focus();
+}
+
+/* ---------- Ereignisse ---------- */
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-a]"); if(!b) return;
+  var a=b.dataset.a;
+  if(a==="rechen"){ RC=null; go("rechen"); }
+  else if(a==="rcstart"){ startRC(b.dataset.k); }
+  else if(a==="rccheck"){ rcCheck(); }
+  else if(a==="rcnext"){ rcNext(); }
+  else if(a==="rcleave"){ RC=null; render(); window.scrollTo(0,0); }
+  else if(a==="zettel"){ go("zettel"); }
+  else if(a==="zopen"){ curZ=b.dataset.id; go(zFree(curZ)?"zdetail":"premium"); }
+  else if(a==="vok"){ V=null; go("vok"); }
+  else if(a==="vstart"){ startV(b.dataset.id); }
+  else if(a==="vdir"){ vdir=b.dataset.d; render(); }
+  else if(a==="vadd"){ addV(); }
+  else if(a==="vdel"){ var vid=parseInt(b.dataset.id,10); S.cv=S.cv.filter(function(c){return c.id!==vid;}); delete S.v["u"+vid]; save(); render(); }
+  else if(a==="vflip"){ flipCard(); }
+  else if(a==="vyes"){ vAnswer(true); }
+  else if(a==="vno"){ vAnswer(false); }
+  else if(a==="kadd"){ addK(); }
+  else if(a==="kdel"){ var kid=parseInt(b.dataset.id,10); S.k=(S.k||[]).filter(function(k){return k.id!==kid;}); save(); render(); }
+  else if(a==="write"){ wipe=false; go("write"); }
+  else if(a==="wopen"){ curW=b.dataset.id; wipe=false; go("wtask"); }
+  else if(a==="wdone"){ var rr=wrec(curW); rr.done=!rr.done; save(); render(); }
+  else if(a==="wwipe"){ if(!wipe){ wipe=true; render(); } else { var r2=wrec(curW); r2.t=""; r2.c=[]; r2.done=false; wipe=false; save(); render(); } }
+  else if(a==="nav"){ if(E&&!E.done){ stopTimer(); E=null; } else if(b.dataset.v!=="exam"&&E){ E=null; } go(b.dataset.v); }
+  else if(a==="exam"){ if(!S.premium){ go("premium"); } else { E=null; go("exam"); } }
+  else if(a==="exS"){ examS=b.dataset.id; render(); }
+  else if(a==="exN"){ examN=parseInt(b.dataset.n,10); render(); }
+  else if(a==="exStart"){ startExam(); }
+  else if(a==="exPick"){ E.ans[E.i]=parseInt(b.dataset.k,10); render(); }
+  else if(a==="exGo"){ E.i=parseInt(b.dataset.i,10); render(); window.scrollTo(0,0); }
+  else if(a==="exSubmit"){ submitExam(); }
+  else if(a==="exLeave"){ stopTimer(); E=null; render(); }
+  else if(a==="exAgain"){ E=null; render(); window.scrollTo(0,0); }
+  else if(a==="subject"){ curSubj=b.dataset.id; go("subject"); }
+  else if(a==="mix"){ var sid=b.dataset.s; var list=sid?ALL.filter(function(q){return q.s===sid;}):ALL; startQuiz(smartPick(list,8), sid?subj(sid).short:"Gemischt"); }
+  else if(a==="topic"){ var tk=b.dataset.s+"-"+b.dataset.t; if(LESS[tk]){ curL=tk; go("lesson"); } else { var t=topic(b.dataset.s,b.dataset.t); startQuiz(smartPick(t.q,8), t.name); } }
+  else if(a==="ltest"){ var lm=curL.split("-"), lt=topic(lm[0],lm[1]); startQuiz(smartPick(lt.q,8), lt.name); }
+  else if(a==="pick"){ answer(parseInt(b.dataset.k,10)); }
+  else if(a==="next"){ next(); }
+  else if(a==="leave"){ Q=null; go("home"); }
+  else if(a==="retry"){ startQuiz(shuffle(Q.wrong),"Wiederholung"); }
+  else if(a==="wrong"){ if(!S.premium){ go("premium"); } else { var w=wrongList(ALL); if(w.length) startQuiz(shuffle(w).slice(0,8),"Fehler-Training"); } }
+  else if(a==="bill"){ bill=b.dataset.b; render(); }
+  else if(a==="demoOn"){ S.premium=true; save(); render(); }
+  else if(a==="demoOff"){ S.premium=false; save(); render(); }
+});
+document.addEventListener("keydown",function(e){ if(e.key==="Enter"&&e.target&&e.target.id==="rin"){ e.preventDefault(); rcCheck(); } if(e.key==="Enter"&&e.target&&e.target.id==="vde"){ e.preventDefault(); addV(); } });
+document.addEventListener("input",function(e){
+  if(e.target.id==="wtext"){ var r=wrec(curW); r.t=e.target.value; save(); updateW(); return; }
+  if(e.target.id==="hours"){ S.hours=parseInt(e.target.value,10); document.getElementById("hv").textContent=S.hours; document.getElementById("planout").innerHTML=planOut(); save(); }
+});
+document.addEventListener("change",function(e){
+  if(e.target.dataset&&e.target.dataset.ck!==undefined){ var r=wrec(curW); r.c[parseInt(e.target.dataset.ck,10)]=!!e.target.checked; save(); updateW(); return; }
+  if(e.target.id==="exam"){ S.exam=e.target.value||""; save(); document.getElementById("planout").innerHTML=planOut(); }
+});
+
+render();
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
+</body>
+</html>
